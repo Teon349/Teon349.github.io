@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>현대 Zero-One (RK3588) | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge bsp">BSP · Kernel</span></div>
+      <h1>현대 Zero-One — RK3588</h1>
+      <p class="lead">RK3588 Main 보드와 HMI 보드를 GMSL SerDes 한 링크로 연결하고, 그 위로 <b>영상, 오디오 제어, UART 통신</b>을 함께 전달하는 시스템입니다.
+        보드 브링업, SerDes와 카메라 드라이버, 원격 오디오 코덱 제어, Ubuntu 개발 환경을 맡았습니다.</p>
+
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2025.07 – 2025.12</dd></div>
+        <div><dt>고객</dt><dd>현대 선행 프로젝트</dd></div>
+        <div><dt>역할</dt><dd>BSP · Kernel 드라이버</dd></div>
+        <div><dt>플랫폼</dt><dd>RK3588 · Ubuntu 22.04</dd></div>
+      </dl>
+      <div class="kpis">
+        <div class="card kpi"><div class="num">3<small>in 1</small></div><div class="lbl">하나의 SerDes 링크로 영상 · I2C · UART 전달</div></div>
+        <div class="card kpi"><div class="num">2.3.2</div><div class="lbl">RKNN Runtime 업데이트 (1.6.0 &rarr; 2.3.2)</div></div>
+        <div class="card kpi"><div class="num">AP</div><div class="lbl">hostapd · dnsmasq Wi-Fi AP 모드</div></div>
+        <div class="card kpi"><div class="num">25</div><div class="lbl">SDK 저장소 커밋</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">Main &harr; HMI 연결 구조</h2>
+      <p class="sec-desc">HMI 보드의 카메라 영상은 정방향으로 받습니다. 오디오 코덱 레지스터 제어(I2C)와 MCU 통신(UART)은 SerDes의 역방향 채널로 터널링합니다.
+        V4L2 subdev의 <code>set_fmt / get_fmt / s_ctrl</code>이 원격 장치까지 전달되도록 SerDes 드라이버를 확장했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Zero-One Board Link</h4><div class="legend"><span><i class="mine"></i>직접 개발 / 포팅</span><span><i class="ext"></i>H/W</span></div></div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">User</div>
+              <div class="dg-cells">
+                <div class="dg-node"><b>Camera App</b><span>V4L2 · rkaiq</span></div>
+                <div class="dg-node mine"><b>ALSA UCM2 Profile</b><span>SPK · MIC 경로 · AEC</span></div>
+                <div class="dg-node mine"><b>UART Sample App</b><span>HMI MCU 통신 예제</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Kernel</div>
+              <div class="dg-group mine">
+                <span class="gl">RK3588 Main Board</span>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>SerDes Driver</b><span>MAX96756 · remote subdev 연동</span></div>
+                  <div class="dg-node mine"><b>MAX9860 Codec</b><span>원격 I2C 제어</span></div>
+                  <div class="dg-node"><b>MIPI CSI · ISP</b><span>rkisp</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill acc">GMSL: Video (fwd) · I2C / UART (reverse)</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">HMI Board</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>MAX9295</b><span>Serializer</span></div>
+                <div class="dg-node mine"><b>ov5647</b><span>카메라 포팅</span></div>
+                <div class="dg-node ext"><b>Speaker · MIC</b><span>MAX9860</span></div>
+                <div class="dg-node ext"><b>HMI MCU</b><span>UART</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">주요 작업</h2>
+      <div class="sec-body grid-3">
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">SER</div><h3>SerDes · 카메라</h3></div>
+          <ul>
+            <li>maxim2c 지원 모드 추가, 원격 장치 포맷·컨트롤 전달</li>
+            <li>ov5647 Serializer 경유 포팅</li>
+            <li>SerDes UART 속도 튜닝과 샘플 앱 제공</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">AUD</div><h3>오디오</h3></div>
+          <ul>
+            <li>MAX9860 UCM2 설정 파일 작성</li>
+            <li>AEC(에코 제거) 자동 모드 적용</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">SYS</div><h3>시스템 · 환경</h3></div>
+          <ul>
+            <li>SDK 빌드 스크립트 개선 (rootfs 캐시 재사용)</li>
+            <li>RKNPU 드라이버 0.9.3 &rarr; 0.9.8 업데이트</li>
+            <li>Wi-Fi AP 모드, BT 전원 유지, 업데이트·권한 서비스</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="kimm-jetson.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">KIMM Jetson 커스텀 보드 포팅</div></a>
+      <a class="card next" href="jarvis.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">자비스 AI 공조 제어기</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

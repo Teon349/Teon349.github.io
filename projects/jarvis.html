@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>자비스 AI 공조 제어기 (TDA4VM) | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge bsp">BSP · Kernel</span><span class="badge app">Application</span><span class="badge plain">1인 개발</span></div>
+      <h1>자비스 AI 공조 제어기 — TDA4VM</h1>
+      <p class="lead">차량 실내 카메라 영상을 AI로 분석해 공조기를 자동 제어하는 선행 개발 과제입니다. TI TDA4VM 보드 브링업, 카메라 드라이버, 부팅 환경 같은 <b>BSP</b>와
+        AI 애플리케이션의 명령을 공조 MCU로 전달하는 <b>UART Manager · Socket API</b>를 혼자 개발했습니다.</p>
+
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2025.02 – 2025.11</dd></div>
+        <div><dt>고객</dt><dd>자비스</dd></div>
+        <div><dt>역할</dt><dd>BSP · 통신 서비스</dd></div>
+        <div><dt>플랫폼</dt><dd>TI TDA4VM-SK · Yocto</dd></div>
+      </dl>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="num">1<small>인</small></div><div class="lbl">BSP, 통신 서비스, 개발 환경 구성</div></div>
+        <div class="card kpi"><div class="num">3<small>Bus</small></div><div class="lbl">LIN · HS-CAN · CAN-FD 데이터 중계</div></div>
+        <div class="card kpi"><div class="num">6<small>Client</small></div><div class="lbl">Socket Server 동시 접속 지원</div></div>
+        <div class="card kpi"><div class="num">18<small>s</small> &rarr; 8<small>s</small></div><div class="lbl">부팅 시간 단축 (eMMC 부팅 전환 · Boot · Kernel · 서비스 최적화)</div></div>
+      </div>
+
+      <nav class="toc">
+        <a href="#arch">01 시스템 구조</a><a href="#protocol">02 메시지 구조</a><a href="#flow">03 동작 흐름</a><a href="#design">04 설계 포인트</a><a href="#bsp">05 BSP</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="arch">
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">시스템 구조</h2>
+      <p class="sec-desc">AI 앱은 UART나 MCU 프로토콜을 알 필요 없이 <b>Socket API의 함수만 호출</b>하면 됩니다.
+        UART Manager가 소켓 명령을 MCU 프로토콜로 바꾸고, MCU에서 올라오는 차량 버스 데이터를 캐시해 두었다가 바로 응답합니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap">
+            <h4>AI HVAC Control Platform</h4>
+            <div class="legend"><span><i class="mine"></i>직접 개발</span><span><i class="ext"></i>고객사 / 외부</span></div>
+          </div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Application</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>AI Application</b><span>실내 영상 분석 &rarr; 공조 제어 판단</span></div>
+                <div class="dg-node mine"><b>Qt Test App</b><span>Socket API 기능 검증 GUI</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"><span class="pill acc">Socket API (C++ Library)</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">IPC</div>
+              <div class="dg-cells">
+                <div class="dg-node mine center"><b>Local TCP Socket · 공통 메시지 구조</b><span>클라이언트별 연결 관리</span></div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Service</div>
+              <div class="dg-group mine">
+                <span class="gl">uart-manager (systemd)</span>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>Socket Server</b><span>클라이언트별 Listener 스레드</span></div>
+                  <div class="dg-node mine"><b>Task Manager</b><span>Rx / Tx Queue + Condition Variable</span></div>
+                  <div class="dg-node mine"><b>Packet Parser</b><span>바이트 단위 상태 머신</span></div>
+                  <div class="dg-node mine"><b>Data Cache</b><span>LIN(채널&times;프레임) · HS-CAN · CAN-FD</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill">UART · Shared Message Format</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">MCU</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>공조 제어 MCU</b><span>LIN Master · HS-CAN · CAN-FD</span></div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Vehicle</div>
+              <div class="dg-cells">
+                <div class="dg-node dark"><b>Front Driver · Front Passenger · Rear Center</b><span>공조 액추에이터 (LIN)</span></div>
+                <div class="dg-node dark"><b>Cluster / DATC</b><span>CAN-FD 메시지</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="protocol">
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">메시지 구조 설계</h2>
+      <p class="sec-desc">App &harr; Service 소켓 구간과 Service &harr; MCU UART 구간이 같은 메시지 구조를 쓰도록 설계했습니다. 두 구간이 파서와 무결성 검증 로직을 함께 씁니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>공통 메시지 구조</h4></div>
+          <div class="packet">
+            <div><b>Start</b><span>프레임 시작</span></div>
+            <div><b>Length</b><span>길이</span></div>
+            <div class="hl"><b>Header</b><span>메시지 종류</span></div>
+            <div class="w2 hl"><b>Payload</b><span>가변 길이 데이터</span></div>
+            <div><b>Integrity</b><span>무결성 검증</span></div>
+          </div>
+          <p class="packet-cap">구간마다 시작 표식만 달리해 소켓 메시지와 UART 메시지를 구분합니다. 조회 응답에는 새 데이터 여부를 함께 담아 앱이 갱신 여부를 바로 판단합니다.</p>
+
+          <div style="margin-top:24px" class="grid-2">
+            <table class="tbl card">
+              <thead><tr><th>App &rarr; Service (Socket) 메시지 분류</th></tr></thead>
+              <tbody>
+                <tr><td>버스별 활성화 — LIN · HS-CAN · CAN-FD</td></tr>
+                <tr><td>스케줄 설정 · 프레임 송신</td></tr>
+                <tr><td>데이터 조회 · 모니터링</td></tr>
+              </tbody>
+            </table>
+            <table class="tbl card">
+              <thead><tr><th>Service &harr; MCU (UART) 메시지 분류</th></tr></thead>
+              <tbody>
+                <tr><td>TX — 버스 활성화 · 스케줄 · 송신 명령</td></tr>
+                <tr><td>RX — 버스별 수신 데이터</td></tr>
+                <tr><td>공통 — 길이 · 무결성 검증 후 처리</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="flow">
+    <div class="container">
+      <div class="sec-num">03</div>
+      <h2 class="sec-title">동작 흐름</h2>
+      <p class="sec-desc">명령 경로(App &rarr; MCU)와 데이터 경로(MCU &rarr; App)를 분리했습니다. 각 경로는 전용 큐와 스레드로 처리해 서로 막지 않습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>① 제어 명령 경로 — App &rarr; MCU</h4></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>API 호출</b><span>예: LIN 스케줄 설정</span><div class="who">AI App</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>패킷 생성 · 전송</b><span>공통 구조로 직렬화</span><div class="who">Socket API</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>검증 · 변환</b><span>무결성·ID 유효성 검사 &rarr; UART 명령으로 변환</span><div class="who">Socket Listener</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>Tx Queue</b><span>enqueue 후 notify</span><div class="who">Task Manager</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>UART Write</b><span>Tx 스레드가 순차 전송</span><div class="who">&rarr; MCU</div></div>
+          </div>
+        </div>
+
+        <div class="diagram" style="margin-top:20px">
+          <div class="diagram-cap"><h4>② 차량 데이터 경로 — MCU &rarr; App</h4></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>버스 데이터 수신</b><span>LIN / CAN 프레임을 UART로 전달</span><div class="who">MCU</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>Read 스레드</b><span>select() 대기, 바이트 단위 파싱</span><div class="who">UART Manager</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>Rx Queue</b><span>완성된 패킷만 큐잉</span><div class="who">Task Manager</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>Cache 갱신</b><span>채널·프레임별 최신값 + New Data Flag</span><div class="who">Data Cache</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>즉시 응답</b><span>READ 요청 시 캐시에서 바로 반환</span><div class="who">&rarr; AI App</div></div>
+          </div>
+        </div>
+
+        <div class="diagram" style="margin-top:20px">
+          <div class="diagram-cap"><h4>UART Packet Parser — State Machine</h4></div>
+          <div class="states">
+            <div class="state">INIT</div><div class="flow-arrow"></div>
+            <div class="state acc">START<span>시작 표식 탐색</span></div><div class="flow-arrow"></div>
+            <div class="state acc">LEN<span>길이 확인</span></div><div class="flow-arrow"></div>
+            <div class="state acc">DATA<span>Len 만큼 수집</span></div><div class="flow-arrow"></div>
+            <div class="state acc">VERIFY<span>무결성 검증</span></div><div class="flow-arrow"></div>
+            <div class="state ok">DECODE<span>Rx Queue 투입</span></div>
+          </div>
+          <p class="packet-cap">패킷이 쪼개져 들어오거나 노이즈가 섞여도 시작 표식부터 다시 동기화합니다. 검증에 실패한 패킷은 버립니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="design">
+    <div class="container">
+      <div class="sec-num">04</div>
+      <h2 class="sec-title">설계 포인트</h2>
+      <div class="sec-body grid-3">
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">PKT</div><h3>패킷 유실 문제 해결</h3></div>
+          <p>처음에는 <code>read()</code>로 읽은 덩어리를 그대로 한 패킷으로 처리했습니다. 그래서 UART 데이터가 나뉘어 들어오면 패킷이 깨졌습니다.
+            <b>바이트 단위 상태 머신 파서</b>로 바꿔 패킷을 다시 조립하게 했고, 디코딩은 Rx 스레드로 분리해 수신이 막히지 않게 했습니다.</p>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">CHE</div><h3>캐시 기반 응답</h3></div>
+          <p>MCU 응답을 기다리지 않고 최신값을 바로 돌려줍니다. 여러 AI 프로세스가 동시에 조회해도 UART 트래픽이 늘지 않습니다.</p>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">API</div><h3>사용하기 쉬운 API</h3></div>
+          <p>채널, 프레임, 메시지 ID를 enum으로 제공하고 Doxygen 주석을 달았습니다. 고객사 개발자가 프로토콜 문서 없이도 사용할 수 있습니다.</p>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">SVC</div><h3>서비스 운영</h3></div>
+          <ul>
+            <li>systemd 서비스로 부팅 시 자동 시작</li>
+            <li>장치 오픈 실패 시 자동 재시도</li>
+            <li>디버그 모드에서 상세 실행 로그 출력</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">VAL</div><h3>유효성 검사</h3></div>
+          <ul>
+            <li>LIN 채널, 스케줄, 프레임 ID 검사</li>
+            <li>HS-CAN / CAN-FD 메시지 ID 검사</li>
+            <li>잘못된 명령은 MCU로 보내지 않음</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">DEM</div><h3>데모 대응</h3></div>
+          <ul>
+            <li>초기 데모에서 JIG MCU와 UART 개폐 제어 시연</li>
+            <li>상태 정보 요청·표시 기능 추가 요청에 대응</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="bsp">
+    <div class="container">
+      <div class="sec-num">05</div>
+      <h2 class="sec-title">BSP — 보드 브링업 · 카메라 · 부팅</h2>
+      <p class="sec-desc">TI SDK 기반 Yocto 환경에서 커스텀 보드 구성에 맞게 Kernel, U-Boot, 이미지를 수정했습니다. 최종 결과물은 Docker 빌드 환경으로 묶어 전달했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Camera Pipeline (FPD-Link III)</h4><div class="legend"><span><i class="mine"></i>드라이버 개발</span></div></div>
+          <div class="flow">
+            <div class="flow-step mine"><div class="no">1</div><b>AR0233</b><span>Image Sensor<br>1920&times;1080</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>DS90UB953</b><span>Serializer</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step"><div class="no">3</div><b>FPD-Link III</b><span>Coax</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>DS90UB954</b><span>Deserializer<br>&rarr; MIPI CSI-2</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step"><div class="no">5</div><b>TDA4VM CSI-RX</b><span>V4L2</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">6</div><b>AI App</b><span>영상 추론</span></div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top:20px">
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">KRN</div><h3>Kernel</h3></div>
+            <ul>
+              <li>DS90UB954 / AR0233 드라이버 추가, 해상도 1920&times;1080 고정</li>
+              <li>보드 구성에 맞춘 Device Tree 작성 (40-pin UART 활성화, 미사용 DP 비활성화)</li>
+              <li>Kernel 드라이버 패키지 정리</li>
+            </ul>
+          </div>
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">BOT</div><h3>Boot</h3></div>
+            <ul>
+              <li>SD 카드 부팅에서 <b>eMMC 부팅</b>으로 전환, NVMe 부팅 구현</li>
+              <li>U-Boot 부팅 단계 최적화</li>
+              <li>Kernel · Boot · Linux 서비스 최적화로 부팅 시간 <b>18초 &rarr; 8초</b></li>
+            </ul>
+          </div>
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">YOC</div><h3>Yocto · 환경</h3></div>
+            <ul>
+              <li>제품 전용 Yocto 이미지 레시피 구성</li>
+              <li>작업 환경을 <b>Docker 이미지</b>로 구성해 고객사에 전달</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="zero-one.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">현대 Zero-One</div></a>
+      <a class="card next" href="mc310l.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">Stellantis Fiat AVN UI</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

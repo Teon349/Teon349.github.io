@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8인치 AVN Bluetooth 서비스 (MC300L) | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge app">Linux Service</span></div>
+      <h1>8인치 AVN Bluetooth 서비스 — MC300L</h1>
+      <p class="lead">멕시코향 8인치 차량용 AVN에서 <b>Bluetooth Manager 서비스</b>를 개발했습니다. Anw BT Stack 위에서 통화(HFP), 음악(A2DP/AVRCP),
+        연락처(PBAP), 메시지(MAP) 기능을 구현했습니다. Qt UI 앱과는 D-Bus/MsgQ로 명령과 이벤트를 주고받습니다.</p>
+
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2023.12 – 2024.12</dd></div>
+        <div><dt>고객</dt><dd>모트렉스 (8인치 저가형 AVN)</dd></div>
+        <div><dt>역할</dt><dd>BT Service · Wi-Fi Manager</dd></div>
+        <div><dt>플랫폼</dt><dd>Telechips · Yocto Linux</dd></div>
+      </dl>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="num">5<small>Profiles</small></div><div class="lbl">HFP · A2DP · AVRCP · PBAP · MAP</div></div>
+        <div class="card kpi"><div class="num">23.3<small>s</small></div><div class="lbl">연락처 5천 건 동기화 (KPI 요구 30s 이내)</div></div>
+        <div class="card kpi"><div class="num">O(log n)</div><div class="lbl">수신 전화 발신자 이름 조회 (정렬 + 이진 탐색)</div></div>
+        <div class="card kpi"><div class="num">2<small>h</small></div><div class="lbl">폰 3대 자동 전환 스트레스 테스트로 Stack 결함 재현</div></div>
+      </div>
+
+      <nav class="toc">
+        <a href="#arch">01 서비스 구조</a><a href="#call">02 통화 흐름</a><a href="#pbap">03 연락처 동기화</a><a href="#music">04 BT Audio</a><a href="#debug">05 Stack 디버깅</a><a href="#wifi">06 Wi-Fi · 공장 모드</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="arch">
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">Bluetooth Manager 서비스 구조</h2>
+      <p class="sec-desc">BT Manager는 systemd 서비스로 동작하는 독립 프로세스입니다. Stack 콜백은 <b>Callback Manager 스레드의 큐</b>로 받아 처리하고,
+        UI 요청은 <b>타이머 기반 명령 스케줄러</b>(지연 실행, 타임아웃, 중복 방지)로 처리합니다. 이렇게 해서 Stack 스레드가 블로킹되지 않도록 했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap">
+            <h4>Bluetooth Manager Architecture</h4>
+            <div class="legend"><span><i class="mine"></i>직접 개발</span><span><i></i>팀 공통 / 협업</span><span><i class="ext"></i>외부</span></div>
+          </div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">HMI</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>Qt UI 연동</b><span>Phone · BT Music · 메시지 팝업</span></div>
+                <div class="dg-node"><b>Engineering / Factory App</b><span>BT · Wi-Fi 공장 검사</span></div>
+                <div class="dg-node ext"><b>AA / CarPlay Service</b><span>무선 연결 · SPP</span></div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill acc">D-Bus Method / Signal · MsgQ</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">BT Manager</div>
+              <div class="dg-group">
+                <span class="gl">bluetooth-manager (process)</span>
+                <div class="dg-cells">
+                  <div class="dg-node"><b>D-Bus Method Handler</b><span>UI 명령 수신</span></div>
+                  <div class="dg-node mine"><b>Info Signal</b><span>상태 · 다운로드 진행률 주기 송신</span></div>
+                  <div class="dg-node"><b>Cmd Scheduler</b><span>지연 · 타임아웃 명령 큐</span></div>
+                  <div class="dg-node"><b>Callback Manager</b><span>Stack 콜백 큐 스레드</span></div>
+                </div>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>HFP / Phone</b><span>삼자 · 다중 통화</span></div>
+                  <div class="dg-node mine"><b>A2DP / AVRCP</b><span>재생 제어 · 메타 · 앨범아트</span></div>
+                  <div class="dg-node mine"><b>PBAP</b><span>연락처 · 통화기록</span></div>
+                  <div class="dg-node mine"><b>MAP</b><span>메시지 · 거절 문자</span></div>
+                  <div class="dg-node"><b>Pair / Connect</b><span>Device · Auto Connect</span></div>
+                </div>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>BT Audio (ALSA)</b><span>PCM 출력 · 벨소리</span></div>
+                  <div class="dg-node"><b>Data</b><span>Shared Mem · RAM Disk &rarr; Flash</span></div>
+                  <div class="dg-node mine"><b>Factory Mode</b><span>BT 공장 검사</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill">AnWBT API / Callback</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Stack</div>
+              <div class="dg-cells"><div class="dg-node ext center"><b>Anw Bluetooth Stack (libanwbt)</b><span>OBEX · RFCOMM · L2CAP</span></div></div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill">HCI (UART)</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">H/W</div>
+              <div class="dg-cells"><div class="dg-node dark center"><b>BT / Wi-Fi Combo Module · Telechips SoC</b></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="call">
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">통화(HFP) 처리 흐름</h2>
+      <p class="sec-desc">전화가 오면 Stack 콜백을 큐로 받아 통화 상태를 갱신합니다. 동기화된 연락처에서 발신자 이름을 찾아 UI에 팝업을 띄웁니다.
+        사용자가 거절하면 MAP으로 거절 메시지를 보낼 수 있습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Incoming Call Sequence</h4><div class="legend"><span><i class="mine"></i>직접 구현</span></div></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>RING / CLIP</b><span>휴대폰(AG)이 수신 알림과 번호 전달</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step"><div class="no">2</div><b>Callback Queue</b><span>Stack 콜백을 큐에 넣고 즉시 반환</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>Call State 갱신</b><span>Incoming / Active / Held / Multiparty 관리</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>발신자 조회</b><span>정렬된 번호 테이블에서 <code>bsearch</code></span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">5</div><b>D-Bus Signal</b><span>UI 수신 팝업 (이름 · 번호)</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">6</div><b>수락 / 거절</b><span>거절 시 MAP으로 메시지 전송</span></div>
+          </div>
+        </div>
+
+        <div class="diagram" style="margin-top:20px">
+          <div class="diagram-cap"><h4>Call State</h4></div>
+          <div class="states">
+            <div class="state">Idle<span>대기</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state acc">Incoming / Outgoing<span>수신 · 발신</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state ok">Active<span>통화 중</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state acc">Held + Waiting<span>삼자 통화</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state acc">Multiparty<span>다중 통화</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state">End<span>종료</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="pbap">
+    <div class="container">
+      <div class="sec-num">03</div>
+      <h2 class="sec-title">연락처 동기화(PBAP)와 빠른 조회</h2>
+      <p class="sec-desc">연락처는 SIM, 휴대폰, 통화 기록 순으로 나눠 내려받습니다. 진행률은 주기적인 Signal로 UI에 알립니다.
+        다운로드가 끝나면 <b>이름·번호 참조 테이블을 정렬</b>해 두어, 통화가 올 때 수천 건 중에서도 즉시 발신자를 찾을 수 있게 했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Phonebook Download Pipeline</h4><div class="legend"><span><i class="mine"></i>직접 구현</span></div></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>PBAP Connect</b><span>HFP 연결 후 연락처 접근 허용 확인</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>단계별 다운로드</b><span>SIM &rarr; Phone &rarr; Call History</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>Entry 파싱</b><span>vCard 항목 정리, 번호 기호 제거</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>통합 저장</b><span>기기별 연락처 파일 (RAM Disk)</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">5</div><b>참조 테이블 정렬</b><span>이름·번호 <code>qsort</code> 후 <code>bsearch</code> 조회</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">6</div><b>Complete Signal</b><span>UI 목록 갱신</span></div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:20px">
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">KPI</div><h3>성능 측정 (KPI)</h3></div>
+            <table class="tbl" style="margin-top:6px">
+              <thead><tr><th>항목</th><th>요구</th><th>측정</th></tr></thead>
+              <tbody>
+                <tr><td>Phone Pairing &rarr; Phone Book Browse (5k contacts)</td><td class="num">30s</td><td class="num good">23.33s</td></tr>
+                <tr><td>Switching Paired Phones</td><td class="num">2s</td><td class="num">1.85 – 2.45s</td></tr>
+              </tbody>
+            </table>
+            <p style="font-size:13px;color:var(--muted);margin-top:10px">폰 기종과 주변 환경에 따라 편차가 있어 반복 측정 결과를 보고했습니다.</p>
+          </div>
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">MAP</div><h3>메시지(MAP)</h3></div>
+            <ul>
+              <li>메시지 목록 동기화와 신규 메시지 알림 팝업</li>
+              <li>통화 거절 시 미리 정의한 답장 메시지 전송</li>
+              <li>메시지 본문 추출과 저장 파일 관리</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="music">
+    <div class="container">
+      <div class="sec-num">04</div>
+      <h2 class="sec-title">BT Audio (A2DP / AVRCP)</h2>
+      <p class="sec-desc">A2DP 스트림 데이터는 ALSA로 PCM 출력하고, AVRCP로 재생 제어와 곡 정보, 앨범 아트를 처리합니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Audio &amp; Metadata Path</h4><div class="legend"><span><i class="mine"></i>직접 구현</span></div></div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Phone</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>A2DP Source</b><span>오디오 스트림</span></div>
+                <div class="dg-node ext"><b>AVRCP Target</b><span>재생 상태 · ID3 · Cover Art</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">BT Manager</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>PCM Data 처리</b><span>Stream &rarr; ALSA PCM Write</span></div>
+                <div class="dg-node mine"><b>AVRCP Callback Queue</b><span>메타데이터 · 재생 상태</span></div>
+                <div class="dg-node mine"><b>Album Art</b><span>이미지 다운로드 · 파일 저장</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"><span class="pill acc">D-Bus MediaInfo Signal</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Output</div>
+              <div class="dg-cells">
+                <div class="dg-node"><b>ALSA &rarr; Audio Manager</b><span>차량 스피커</span></div>
+                <div class="dg-node"><b>BT Music UI</b><span>제목 · 아티스트 · 앨범 · 썸네일</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="note" style="margin-top:20px"><div><b>UTF-8 잘림 문제 해결</b> — Stack이 곡 제목을 최대 길이에서 바이트 단위로 자르면서 한글 같은 멀티바이트 문자가 깨졌습니다.
+          마지막 바이트의 UTF-8 선두 비트(<code>0xC0</code>)를 검사해 잘린 문자를 제거하도록 수정했습니다.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="debug">
+    <div class="container">
+      <div class="sec-num">05</div>
+      <h2 class="sec-title">Stack 결함 재현과 디버깅</h2>
+      <p class="sec-desc">간헐적으로 발생하는 크래시는 재현 시나리오를 자동화해 원인을 좁혔습니다. 원인이 Stack 쪽이면 로그를 붙여 Stack 업체에 보고했습니다.</p>
+      <div class="sec-body grid-3">
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">GDB</div><h3>재현 자동화</h3></div>
+          <ul>
+            <li>폰 3대로 HFP/A2DP 연결·해제를 반복하는 스크립트를 <b>약 2시간</b> 실행</li>
+            <li>GDB로 <code>free(): invalid pointer</code> 발생 지점을 Stack 내부 타이머 태스크로 특정</li>
+            <li>Cover Art 다운로드 중 연결 해제 시 크래시 재현</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">HCI</div><h3>패킷 분석</h3></div>
+          <ul>
+            <li>Wireshark로 HCI 로그를 분석해 프로파일 연결 시퀀스 확인</li>
+            <li>OBEX 데이터 Read/Write 중 Abort 발생 구간 분석</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">VER</div><h3>Stack 업데이트 관리</h3></div>
+          <ul>
+            <li>업체 리포트, 수정 버전 검증, 업데이트 내역 정리·공유</li>
+            <li>삼자 통화 콜백 누락, A2DP 최대 연결 수, 앨범 아트 미수신 문제 해결 확인</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="wifi">
+    <div class="container">
+      <div class="sec-num">06</div>
+      <h2 class="sec-title">Wi-Fi Manager · 공장 모드</h2>
+      <div class="sec-body grid-3">
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">AP</div><h3>무선 AA / CarPlay용 Wi-Fi</h3></div>
+          <ul>
+            <li>hostapd · dnsmasq 기반 AP 모드 구성</li>
+            <li>Android Auto / CarPlay 서비스에 Wi-Fi 정보 제공</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">TST</div><h3>인증 테스트</h3></div>
+          <ul>
+            <li>Android Auto PCTS Wi-Fi 항목 시험과 실패 항목 분석</li>
+            <li>iperf3 무선 처리량 측정</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">FAC</div><h3>BT · Wi-Fi 공장 모드</h3></div>
+          <ul>
+            <li>생산 라인 검사용 BT / Wi-Fi Factory 모드 개발</li>
+            <li>JIRA 검증 버전 배포 및 고객 검증 대응</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="mc310l.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">Stellantis Fiat AVN UI</div></a>
+      <a class="card next" href="bluecom-iris.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">T100 ANC IRIS 헬스케어 이어버드</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

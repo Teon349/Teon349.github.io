@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeroOn V2 음주운전 방지장치 (STM32N6) | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge mcu">MCU · RTOS</span><span class="badge app">Application</span><span class="badge live">진행 중</span></div>
+      <h1>ZeroOn V2 음주운전 방지장치 — Control Box &amp; Handset</h1>
+      <p class="lead">음주운전 방지장치 법제화에 대응하는 저가형 모델입니다. <b>Handset</b>은 호흡 음주 측정과 OLED 안내를, <b>Control Box</b>는 차량 시동 제어, 운행 로그, 운전자 사진 저장을 맡습니다.
+        STM32N6 공용 BSP 드라이버부터 <b>Control Box 애플리케이션 전체 구조</b>와 Handset 통신 프로토콜까지 설계하고 구현했습니다.</p>
+
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2026.01.23 – 현재</dd></div>
+        <div><dt>소속</dt><dd>지냅스 자사 제품</dd></div>
+        <div><dt>역할</dt><dd>Control Box F/W · BSP · 프로토콜</dd></div>
+        <div><dt>플랫폼</dt><dd>STM32N6 · FreeRTOS · CMake</dd></div>
+      </dl>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="num">280<small>+</small></div><div class="lbl">Control Box 저장소 커밋 (전체의 95%)</div></div>
+        <div class="card kpi"><div class="num">13</div><div class="lbl">맡은 애플리케이션 모듈</div></div>
+        <div class="card kpi"><div class="num">1.7<small>만 줄</small></div><div class="lbl">Control Box 애플리케이션 코드 규모</div></div>
+        <div class="card kpi"><div class="num">100<small>%</small></div><div class="lbl">RTOS 객체 정적 할당 (동적 할당 제거)</div></div>
+      </div>
+
+      <nav class="toc">
+        <a href="#system">01 시스템 구성</a><a href="#sw">02 소프트웨어 구조</a><a href="#scenario">03 시동 제어 시나리오</a><a href="#itc">04 ITC 프로토콜</a><a href="#log">05 로그 · 동기화</a><a href="#stability">06 안정화</a><a href="#bsp">07 BSP</a>
+      </nav>
+    </div>
+  </section>
+
+  <!-- 01 -->
+  <section id="system">
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">시스템 구성</h2>
+      <p class="sec-desc">운전자가 Handset으로 측정을 통과해야 Control Box가 Start Fuse를 열어 시동을 허용합니다. 모든 측정과 시동 이벤트는 사진과 함께 기록되고,
+        PC 도구와 USB로 로그를 꺼내 확인할 수 있습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap">
+            <h4>ZeroOn V2 System</h4>
+            <div class="legend"><span><i class="mine"></i>직접 개발</span><span><i></i>팀 / 협업</span><span><i class="ext"></i>외부 장치</span></div>
+          </div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Handset</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>Alcohol Module</b><span>호흡 센서 (협력사)</span></div>
+                <div class="dg-node"><b>Handset MCU (STM32N6)</b><span>측정 UI · OLED · Keypad</span></div>
+                <div class="dg-node mine"><b>Handset 기능 일부</b><span>PIN Code · 영구 잠금 · Recovery · 서비스 알림</span></div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill acc">ITC Protocol over UART (DMA Idle Rx) · YModem</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Control Box</div>
+              <div class="dg-group mine">
+                <span class="gl">Control MCU (STM32N6 · FreeRTOS)</span>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>Vehicle</b><span>ACC/IGN 감시 · Start Fuse 제어</span></div>
+                  <div class="dg-node mine"><b>Alcohol</b><span>초기 측정 · 주행 중 재측정</span></div>
+                  <div class="dg-node mine"><b>Camera</b><span>GMSL2 · JPEG 촬영</span></div>
+                  <div class="dg-node mine"><b>Log</b><span>운행 기록 · 사진 저장</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Peripheral</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>Vehicle Harness</b><span>ACC · IGN · Start Fuse 릴레이</span></div>
+                <div class="dg-node ext"><b>PX9210K Camera</b><span>MAX96717 &rarr; MAX96714</span></div>
+                <div class="dg-node ext"><b>eMMC · NOR Flash</b><span>로그 · 설정 · 펌웨어</span></div>
+                <div class="dg-node ext"><b>PC · USB · RS485</b><span>DevTool · UVC/MSC · Modbus</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 02 -->
+  <section id="sw">
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">Control Box 소프트웨어 구조</h2>
+      <p class="sec-desc">기능별 모듈이 각자 태스크와 이벤트 큐를 가지는 <b>이벤트 기반 구조</b>입니다. 모듈 간 통신(ITC)은 Direct-call로 단순화했고,
+        타이머·에러 처리는 Runtime 모듈로 모았습니다. FreeRTOS 큐·세마포어·태스크는 모두 정적 할당해 메모리 사용량이 빌드 시점에 결정됩니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap">
+            <h4>Software Layers</h4>
+            <div class="legend"><span><i class="mine"></i>직접 설계 / 구현</span><span><i></i>팀 공통</span><span><i class="ext"></i>3rd-party</span></div>
+          </div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Application</div>
+              <div class="dg-group mine">
+                <span class="gl">Appli/App</span>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>System</b><span>설정 A/B · 상태</span></div>
+                  <div class="dg-node mine"><b>Vehicle</b><span>시동 상태 머신</span></div>
+                  <div class="dg-node mine"><b>Alcohol</b><span>측정 · 재측정</span></div>
+                  <div class="dg-node mine"><b>HandSet</b><span>연결 감시 · 이벤트</span></div>
+                  <div class="dg-node mine"><b>Comm (ITC)</b><span>Tx / Rx 태스크</span></div>
+                </div>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>Camera</b><span>캡처 · 링크 감시</span></div>
+                  <div class="dg-node mine"><b>Log / LogSync</b><span>cJSON · YModem</span></div>
+                  <div class="dg-node mine"><b>Storage</b><span>eMMC Mutex · Retry</span></div>
+                  <div class="dg-node mine"><b>Update</b><span>USB · YModem</span></div>
+                  <div class="dg-node mine"><b>USB</b><span>Device · Host</span></div>
+                </div>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>Runtime</b><span>Timer · Event · Error 태스크</span></div>
+                  <div class="dg-node mine"><b>Power</b><span>Standby · Wake-up</span></div>
+                  <div class="dg-node mine"><b>Memory</b><span>리소스 모니터</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Middleware</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>FreeRTOS</b><span>Static Alloc</span></div>
+                <div class="dg-node ext"><b>USBX</b><span>UVC · MSC · Host</span></div>
+                <div class="dg-node ext"><b>FileX</b><span>eMMC FAT</span></div>
+                <div class="dg-node ext"><b>FlashDB</b><span>KV / TSDB</span></div>
+                <div class="dg-node ext"><b>cJSON</b><span>로그 포맷</span></div>
+                <div class="dg-node mine"><b>YModem</b><span>파일 전송</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">BSP</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>GMSL2 SerDes</b><span>Lock IRQ · 복구</span></div>
+                <div class="dg-node mine"><b>OLED SSD1327</b><span>폰트 · 버퍼</span></div>
+                <div class="dg-node mine"><b>UART · RS485</b><span>DMA Idle 가변 길이</span></div>
+                <div class="dg-node mine"><b>ADC · RNG · MMC</b><span>4-bit eMMC</span></div>
+                <div class="dg-node"><b>I2C · SPI · TIM · SAI · RTC</b><span>공용 BSP</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Boot</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>FSBL</b><span>MPU 설정 · USB Update Manager</span></div>
+                <div class="dg-node"><b>Appli</b><span>메인 애플리케이션 이미지</span></div>
+                <div class="dg-node mine"><b>Standby App</b><span>저전력 대기 · Wake-up 플래그</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 -->
+  <section id="scenario">
+    <div class="container">
+      <div class="sec-num">03</div>
+      <h2 class="sec-title">차량 시동 제어 시나리오</h2>
+      <p class="sec-desc">EN 50436 계열 규격과 도로교통공단 시험 지침을 참고한 시나리오를 상태 머신으로 구현했습니다.
+        ACC/IGN 신호는 GPIO와 ADC로 감시하고, 시동 허용 여부에 따라 Start Fuse를 제어합니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Normal Flow — 측정 통과 후 시동</h4></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>ACC ON 감지</b><span>GPIO · ADC로 차량 전원 상태 확인</span><div class="who">Vehicle</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>측정 요청</b><span>Handset Ready 확인 후 측정 요청</span><div class="who">Alcohol &rarr; ITC</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>측정 · 촬영</b><span>호흡 측정 결과 수신, 운전자 사진 촬영</span><div class="who">Handset · Camera</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>시동 허용</b><span>Permission = ALLOWED, Start Fuse ON</span><div class="who">Vehicle</div></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>주행 · 재측정</b><span>주행 중 RNG 기반 무작위 간격 재측정</span><div class="who">Runtime</div></div>
+          </div>
+        </div>
+
+        <div class="diagram" style="margin-top:20px">
+          <div class="diagram-cap"><h4>Start Permission State</h4></div>
+          <div class="states">
+            <div class="state bad">NOT_ALLOWED<span>측정 전 / 실패</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state ok">ALLOWED<span>측정 통과</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state acc">ALLOWED_PINCODE<span>PIN 코드 예외 허용</span></div>
+            <div class="flow-arrow"></div>
+            <div class="state bad">PERMANENT_LOCKOUT<span>반복 실패 · 무단 시동</span></div>
+          </div>
+          <div class="grid-3" style="margin-top:20px">
+            <div class="dg-node"><b>재시동 허용 창</b><span>시동을 끈 뒤 5분 안에는 재측정 없이 재시동 허용</span></div>
+            <div class="dg-node"><b>무단 시동 감지</b><span>허용 없이 IGN이 들어오면 UNAUTHORIZED_STARTED로 기록</span></div>
+            <div class="dg-node"><b>실패 누적</b><span>반복 실패 횟수와 잠금 플래그를 설정에 저장해 재부팅 후에도 유지</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 -->
+  <section id="itc">
+    <div class="container">
+      <div class="sec-num">04</div>
+      <h2 class="sec-title">Control &harr; Handset ITC 프로토콜</h2>
+      <p class="sec-desc">Handset, Control Box, PC 도구가 같은 프레임을 씁니다. Group과 Type으로 메시지를 분류했고, 사양서를 v0.02부터 v0.07까지 개정하며 함께 구현했습니다.
+        프로토콜 시험용 PC DevTool도 직접 만들었습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>ITC Frame 구조</h4></div>
+          <div class="packet">
+            <div><b>Start</b><span>프레임 시작</span></div>
+            <div class="hl"><b>Direction</b><span>요청 / 응답</span></div>
+            <div class="hl"><b>Group</b><span>기능 분류</span></div>
+            <div class="hl"><b>Type</b><span>명령 · 응답 · 이벤트</span></div>
+            <div class="hl"><b>Command</b><span>세부 동작</span></div>
+            <div><b>Length</b><span>길이</span></div>
+            <div class="w2"><b>Payload</b><span>가변 길이 데이터</span></div>
+            <div><b>Integrity</b><span>무결성 검증</span></div>
+            <div><b>End</b><span>프레임 끝</span></div>
+          </div>
+          <div class="grid-2" style="margin-top:20px">
+            <table class="tbl card">
+              <thead><tr><th>Group</th><th>역할</th></tr></thead>
+              <tbody>
+                <tr><td class="num">SYSTEM</td><td>연결 상태 감시 · 시간 동기화 · 차량 전원과 시동 제어 · 오류 복구</td></tr>
+                <tr><td class="num">ALCOHOL</td><td>측정 절차 진행과 결과 전달</td></tr>
+                <tr><td class="num">PC</td><td>기기 설정 · 로그와 펌웨어 전송</td></tr>
+                <tr><td class="num">UPDATE</td><td>펌웨어 업데이트 절차</td></tr>
+              </tbody>
+            </table>
+            <div class="card feature">
+              <div class="f-head"><div class="f-ico">RX</div><h3>수신 처리</h3></div>
+              <ul>
+                <li>UART <b>ReceiveToIdle DMA</b>로 가변 길이 프레임 수신</li>
+                <li>Rx 태스크가 프레임 경계·무결성 검증 후 Group별 핸들러로 분기</li>
+                <li>Alive 메시지로 Handset 연결 상태 감시와 시간 동기화</li>
+                <li>중요 런타임 이벤트는 다중 송신해 누락 방지</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 -->
+  <section id="log">
+    <div class="container">
+      <div class="sec-num">05</div>
+      <h2 class="sec-title">운행 로그 · 로그 동기화 · 업데이트</h2>
+      <p class="sec-desc">시험 기관이 요구하는 운행 기록을 남기기 위해, 이벤트를 사진과 함께 eMMC에 저장합니다. Handset 로그는 YModem으로 Control Box에 모읍니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Event Log Pipeline</h4><div class="legend"><span><i class="mine"></i>직접 구현</span></div></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>이벤트 발생</b><span>전원 · 측정 · 시동 · 재측정 · 잠금 · 에러</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>Log Task</b><span>Group ID별 이벤트 큐 처리</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>cJSON 레코드</b><span>JPEG 사진을 Base64로 함께 저장</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>FileX / eMMC</b><span>월·날짜별 폴더, 쓰기 재시도</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>추출</b><span>USB MSC · PC DevTool</span></div>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:20px">
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">SYN</div><h3>Log Sync (Handset &rarr; Control)</h3></div>
+            <ul>
+              <li>Data Check 이벤트로 전송 데이터 확인 후 YModem 전송</li>
+              <li>타임아웃·Abort 처리 강화, 동기화 완료 후 측정 요청</li>
+              <li>동기화가 끝나면 Handset Recovery 요청으로 상태 복원</li>
+            </ul>
+          </div>
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">CFG</div><h3>설정 저장 신뢰성</h3></div>
+            <ul>
+              <li>System Config를 NOR Flash <b>A/B 슬롯</b>에 저장, 백업 지원</li>
+              <li>하드웨어 CRC32로 무결성 검증</li>
+              <li>쓰기 횟수를 줄이도록 이벤트 기반 저장</li>
+            </ul>
+          </div>
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">UPD</div><h3>펌웨어 업데이트</h3></div>
+            <ul>
+              <li>FSBL 단계의 USB Update Manager</li>
+              <li>체크섬 검증, 쓰기 실패 시 NOR memory-mapped 모드 복구</li>
+              <li>리셋 전 NOR Flash 리셋으로 부팅 안정성 확보</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 -->
+  <section id="stability">
+    <div class="container">
+      <div class="sec-num">06</div>
+      <h2 class="sec-title">안정화 · 품질</h2>
+      <p class="sec-desc">차량에 상시 장착되는 제품인 만큼 장시간 동작 안정성과 복구 동작에 집중했습니다.</p>
+      <div class="sec-body grid-3">
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">RT</div><h3>RTOS 안정성</h3></div>
+          <ul>
+            <li>FreeRTOS 큐·세마포어·태스크 <b>정적 할당</b>으로 전환</li>
+            <li>Mutex 데드락 방지 구조 정리</li>
+            <li>타이머 콜백 안전성 보강, assert 처리 강화</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">HW</div><h3>하드웨어 복구</h3></div>
+          <ul>
+            <li>GMSL2 Lock GPIO IRQ로 카메라 링크 끊김 감지·복구</li>
+            <li>I2C 전송 에러 시 BUSY 상태 해제</li>
+            <li>DMA 영역 MPU 설정, uncached 영역 정렬</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">QA</div><h3>코드 품질</h3></div>
+          <ul>
+            <li>모듈 간 중복 정의 통합, 공통 인터페이스 정리</li>
+            <li>Handset과 에러 코드 체계 통일</li>
+            <li>코드 리뷰 지적 사항 반영</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 07 -->
+  <section id="bsp">
+    <div class="container">
+      <div class="sec-num">07</div>
+      <h2 class="sec-title">STM32N6 BSP 드라이버</h2>
+      <p class="sec-desc">EVB 하드웨어 검증부터 시작해 Control Box와 Handset이 함께 쓰는 공용 BSP를 개발했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Camera Path (GMSL2)</h4><div class="legend"><span><i class="mine"></i>드라이버 개발</span></div></div>
+          <div class="flow">
+            <div class="flow-step mine"><div class="no">1</div><b>PX9210K</b><span>2-Lane Camera 포팅</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>MAX96717</b><span>Serializer</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>MAX96714</b><span>Deserializer</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step"><div class="no">4</div><b>DCMIPP</b><span>STM32N6 카메라 인터페이스</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>JPEG / UVC</b><span>로그 저장 · USB 스트리밍</span></div>
+          </div>
+        </div>
+        <div class="chips-row" style="margin-top:20px">
+          <span class="tag">UART / RS485</span><span class="tag">I2C</span><span class="tag">SPI</span><span class="tag">ADC</span><span class="tag">TIM (PWM)</span><span class="tag">RNG</span><span class="tag">eMMC 4-bit</span><span class="tag">RTC</span><span class="tag">SAI (Analog Mic)</span>
+          <span class="tag">SSD1327 OLED</span><span class="tag">MAX96714 / MAX96717</span><span class="tag">MS33SN2 GPS</span><span class="tag">LwIP Ethernet</span><span class="tag">USBX UVC · MSC</span><span class="tag">FileX</span><span class="tag">Standby / Wake-up</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="discord-bot.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">Discord 뮤직 · 유틸리티 봇</div></a>
+      <a class="card next" href="zeroon-v1.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">ZeroOn V1 AI 음주운전 방지장치</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

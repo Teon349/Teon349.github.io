@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>심기정 | Embedded Project Archive</title>
+  <meta name="description" content="심기정의 임베디드 소프트웨어 프로젝트 기록. Linux BSP/Kernel, MCU 펌웨어, Linux 애플리케이션.">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="#top"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="#highlights">Work</a>
+      <a href="#skills">Skills</a>
+      <a href="#career">Career</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= HERO ================= -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-grid">
+        <div>
+          <span class="eyebrow">Embedded Project Archive</span>
+          <h1>임베디드 소프트웨어<br>프로젝트 기록</h1>
+          <p class="hero-lead">
+            <span class="hl-text">U-Boot · Kernel</span> 드라이버, <span class="hl-text">MCU</span> 펌웨어(STM32 · FreeRTOS),
+            <span class="hl-text">Linux</span> 서비스·UI 애플리케이션 작업을 해 왔습니다.
+            프로젝트마다 맡은 작업과 구조, 결과를 정리해 둔 곳입니다.
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#projects">프로젝트 목록 &rarr;</a>
+          </div>
+        </div>
+
+        <aside class="card profile-card">
+          <div class="profile-top">
+            <div class="avatar">심</div>
+            <div>
+              <h2>심기정 <span style="font-weight:500;color:var(--muted);font-size:15px">Sim Gi Jeong</span></h2>
+              <p>㈜지냅스 System실 · 연구원</p>
+            </div>
+          </div>
+          <ul class="profile-list">
+            <li><span class="k">분야</span><span class="v field"><span class="badge bsp">Boot · Kernel BSP</span><span class="badge mcu">MCU F/W</span><span class="badge app">Linux App</span></span></li>
+            <li><span class="k">플랫폼</span><span class="v">STM32N6 · RK3588 · TDA4VM · Jetson Orin · Telechips</span></li>
+            <li><span class="k">경력</span><span class="v">4년+ (2021.10 ~) · 프로젝트 10건</span></li>
+            <li><span class="k">학력</span><span class="v">인천재능고등학교 통신과 졸업 (2022)</span></li>
+            <li><span class="k">자격</span><span class="v">통신선로기능사 (2021)</span></li>
+            <li><span class="k">GitHub</span><span class="v"><a href="https://github.com/Teon349" style="color:var(--accent)">github.com/Teon349</a></span></li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="hero-stack" id="skills">
+        <div class="hero-stack-head"><span class="eyebrow">Tech Stack</span><span class="hint">진하게 표시한 항목은 제품 개발에서 주로 사용한 기술입니다.</span></div>
+        <div class="skills">
+        <div class="card skill-group">
+          <h3><span class="ico">&lt;/&gt;</span>Languages</h3>
+          <div class="tags">
+            <span class="tag strong">C</span><span class="tag strong">C++</span><span class="tag">Shell Script</span><span class="tag">Python</span><span class="tag">QML / Qt</span>
+          </div>
+        </div>
+        <div class="card skill-group">
+          <h3><span class="ico">LX</span>Linux BSP / Kernel</h3>
+          <div class="tags">
+            <span class="tag strong">Kernel Driver</span><span class="tag strong">Device Tree</span><span class="tag strong">Yocto</span><span class="tag">Buildroot / Ubuntu rootfs</span><span class="tag">U-Boot</span><span class="tag">V4L2 / Camera</span><span class="tag">systemd</span><span class="tag">Boot-time 최적화</span>
+          </div>
+        </div>
+        <div class="card skill-group">
+          <h3><span class="ico">MC</span>MCU / RTOS</h3>
+          <div class="tags">
+            <span class="tag strong">STM32N6</span><span class="tag strong">FreeRTOS</span><span class="tag">USBX (UVC/MSC)</span><span class="tag">FileX</span><span class="tag">LwIP</span><span class="tag">Qualcomm QCC3071</span><span class="tag">Realtek RTL8773</span>
+          </div>
+        </div>
+        <div class="card skill-group">
+          <h3><span class="ico">IF</span>Interface / Device</h3>
+          <div class="tags">
+            <span class="tag strong">GMSL2 SerDes</span><span class="tag">FPD-Link III</span><span class="tag strong">UART</span><span class="tag">I2C / SPI</span><span class="tag">RS485 / Modbus</span><span class="tag">MIPI CSI</span><span class="tag">OLED</span><span class="tag">GPS (NMEA)</span>
+          </div>
+        </div>
+        <div class="card skill-group">
+          <h3><span class="ico">BT</span>Connectivity / App</h3>
+          <div class="tags">
+            <span class="tag strong">Bluetooth (HFP·A2DP·AVRCP·PBAP·MAP)</span><span class="tag">Wi-Fi AP (hostapd)</span><span class="tag strong">D-Bus</span><span class="tag">Socket</span><span class="tag">Multi-thread</span><span class="tag">ALSA</span><span class="tag">Qt5</span>
+          </div>
+        </div>
+        <div class="card skill-group">
+          <h3><span class="ico">TL</span>Tools</h3>
+          <div class="tags">
+            <span class="tag strong">Git / GitLab</span><span class="tag">Jira</span><span class="tag strong">Docker</span><span class="tag">GDB</span><span class="tag">Wireshark (HCI)</span><span class="tag">Logic Analyzer</span><span class="tag">J-Link</span><span class="tag">CMake</span>
+          </div>
+        </div>
+      </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= HIGHLIGHTS ================= -->
+  <section id="highlights">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Work</span>
+        <h2 class="section-title">주요 작업</h2>
+        <p class="section-desc">프로젝트 중 구조를 설계하거나 문제를 해결한 작업 세 가지입니다.</p>
+      </div>
+      <div class="highlights">
+        <a class="card highlight" href="projects/mc310l.html">
+          <span class="badge app">App · UI</span>
+          <div class="metric">O(n) &rarr; O(1)</div>
+          <h3>대용량 리스트 스크롤 구조 재설계</h3>
+          <p>3만 곡 USB 리스트에서 스크롤할 때 CPU 사용량이 급증하고 화면이 끊기던 문제를 해결했습니다. 스크롤바 위치로 인덱스를 계산해 바로 이동하고, 보이는 항목만 다시 그리도록 구조를 바꿨습니다.</p>
+          <span class="more">MC310L Stellantis AVN &rarr;</span>
+        </a>
+        <a class="card highlight" href="projects/zeroon-v2.html">
+          <span class="badge mcu">MCU · RTOS</span>
+          <div class="metric">13<small>modules</small></div>
+          <h3>음주운전 방지장치 제어기 펌웨어</h3>
+          <p>STM32N6와 FreeRTOS 기반 Control Box 애플리케이션을 설계했습니다. 차량 시동 제어, 이벤트 로그, Handset 통신, 펌웨어 업데이트 등 13개 모듈을 맡았습니다.</p>
+          <span class="more">ZeroOn V2 &rarr;</span>
+        </a>
+        <a class="card highlight" href="projects/mc300l.html">
+          <span class="badge app">Linux Service</span>
+          <div class="metric">5<small>BT Profiles</small></div>
+          <h3>차량용 AVN Bluetooth 서비스</h3>
+          <p>HFP, A2DP, AVRCP, PBAP, MAP 프로파일을 담당했습니다. 연락처 5천 건 동기화는 KPI 요구치 30초 대비 23.3초로 측정했습니다.</p>
+          <span class="more">MC300L AVN &rarr;</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CAREER ================= -->
+  <section id="career">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Career</span>
+        <h2 class="section-title">경력</h2>
+      </div>
+      <div class="timeline">
+        <div class="card company">
+          <div class="company-meta">
+            <h3>㈜지냅스</h3>
+            <div class="period">2023.11 – 현재</div>
+            <div class="role">System실 · 연구원 · 임베디드</div>
+            <span class="badge live dur">재직 중</span>
+          </div>
+          <ul class="tl">
+            <li class="now">
+              <div class="tl-head"><a href="projects/zeroon-v2.html">ZeroOn V2 음주운전 방지장치 (STM32N6)</a><span class="tl-date">2026.01 – 현재</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/kimm-jetson.html">KIMM Jetson Orin 보드 포팅</a><span class="tl-date">2025.11 – 2025.12</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/zeroon-v1.html">ZeroOn V1 AI 음주운전 방지장치 (RK3588)</a><span class="tl-date">2025.10 – 2026.06</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/zero-one.html">현대 Zero-One (RK3588)</a><span class="tl-date">2025.07 – 2025.12</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/jarvis.html">자비스 AI 공조 제어기 (TDA4VM)</a><span class="tl-date">2025.02 – 2025.11</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/mc310l.html">Stellantis Fiat AVN UI (MC310L)</a><span class="tl-date">2024.08 – 2024.12</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/mc300l.html">8인치 AVN Bluetooth 서비스 (MC300L)</a><span class="tl-date">2023.12 – 2024.12</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="card company">
+          <div class="company-meta">
+            <h3>㈜블루콤</h3>
+            <div class="period">2021.10 – 2022.10</div>
+            <div class="role">IT연구소 SW2팀 · 연구원 · MCU</div>
+            <span class="badge plain dur">1년 1개월</span>
+          </div>
+          <ul class="tl">
+            <li>
+              <div class="tl-head"><a href="projects/bluecom-iris.html">T100 ANC IRIS 헬스케어 이어버드</a><span class="tl-date">2022.04 – 2022.10</span></div>
+            </li>
+            <li>
+              <div class="tl-head"><a href="projects/lg-tonefree.html">LG Tone Free TF7Q / T90Q</a><span class="tl-date">2022.06 – 2022.08</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PROJECTS ================= -->
+  <section id="projects">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Projects</span>
+        <h2 class="section-title">프로젝트</h2>
+        <p class="section-desc">프로젝트별로 구조도, 동작 흐름, 맡은 작업을 정리했습니다.</p>
+      </div>
+
+      <div class="filters">
+        <button class="filter active" data-filter="all">전체<span class="cnt"></span></button>
+        <button class="filter" data-filter="app">Application<span class="cnt"></span></button>
+        <button class="filter" data-filter="bsp">BSP · Kernel<span class="cnt"></span></button>
+        <button class="filter" data-filter="mcu">MCU · Firmware<span class="cnt"></span></button>
+      </div>
+
+      <div class="projects">
+        <div class="year-label">2026</div>
+
+        <a class="card project" data-type="mcu app" href="projects/zeroon-v2.html">
+          <div class="project-top"><span class="badge mcu">MCU · RTOS · App</span><span class="project-period">2026.01 – 현재</span></div>
+          <div>
+            <h3>ZeroOn V2 음주운전 방지장치</h3>
+            <div class="org">지냅스 자사 제품 · STM32N6 · FreeRTOS</div>
+          </div>
+          <p class="desc">Handset(음주 측정)과 Control Box(차량 제어)로 구성된 저가형 음주운전 방지장치입니다. Control Box 펌웨어 대부분을 설계하고 구현했습니다.</p>
+          <ul class="points">
+            <li><b>차량 시동 제어</b>: ACC/IGN 모니터링, Start Fuse 제어 상태 머신</li>
+            <li><b>로그 시스템</b>: eMMC·FileX·FlashDB 기반 운행 로그와 사진 저장, YModem 동기화</li>
+            <li><b>BSP</b>: GMSL2 SerDes 카메라, OLED, USB UVC/MSC, RS485, GPS</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">STM32N6</span><span class="tag">FreeRTOS</span><span class="tag">USBX</span><span class="tag">GMSL2</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card project" data-type="app" href="projects/discord-bot.html">
+          <div class="project-top"><span class="badge app">Personal</span><span class="project-period">2026</span></div>
+          <div>
+            <h3>Discord 뮤직 · 유틸리티 봇</h3>
+            <div class="org">개인 프로젝트 · C++ · DPP · Lavalink</div>
+          </div>
+          <p class="desc">C++로 만든 멀티스레드 Discord 봇입니다. 유튜브 스트리밍, GPT 대화, 게임 상점 조회 기능이 있습니다.</p>
+          <ul class="points">
+            <li><b>구조</b>: Guild별 작업 큐와 Worker 스레드</li>
+            <li><b>스트리밍</b>: Lavalink REST v4 / WebSocket 연동</li>
+            <li><b>기능</b>: OpenAI GPT, Riot API 상점 조회와 알림</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">C++17</span><span class="tag">DPP</span><span class="tag">websocketpp</span><span class="tag">Docker</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <div class="year-label">2025</div>
+
+        <a class="card project" data-type="bsp" href="projects/kimm-jetson.html">
+          <div class="project-top"><span class="badge bsp">BSP</span><span class="project-period">2025.11 – 2025.12</span></div>
+          <div>
+            <h3>KIMM Jetson 커스텀 보드 포팅</h3>
+            <div class="org">한국기계연구원 · Jetson Orin NX / Nano</div>
+          </div>
+          <p class="desc">Jetson Orin 커스텀 캐리어 보드의 Pinmux를 수정하고 UEFI 부트 이미지를 커스텀했습니다. 개발 환경도 구축해 전달했습니다.</p>
+          <ul class="points">
+            <li><b>Pinmux</b>: 커스텀 보드 회로 기반 Pin config</li>
+            <li><b>Boot</b>: NVIDIA SDK 기반 커스텀 OS, UEFI 이미지</li>
+            <li><b>환경</b>: Docker 빌드 환경 및 가이드 문서</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">Jetson Orin</span><span class="tag">L4T</span><span class="tag">UEFI</span><span class="tag">Docker</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card project" data-type="bsp" href="projects/zeroon-v1.html">
+          <div class="project-top"><span class="badge bsp">BSP · Kernel</span><span class="project-period">2025.10 – 2026.06</span></div>
+          <div>
+            <h3>ZeroOn V1 AI 음주운전 방지장치</h3>
+            <div class="org">지냅스 자사 제품 · RK3588 · Ubuntu</div>
+          </div>
+          <p class="desc">카메라와 AI로 운전자를 인식하는 음주운전 방지장치의 RK3588 BSP를 담당했습니다.</p>
+          <ul class="points">
+            <li><b>SerDes</b>: MAX96756/MAX9295 4-Lane 카메라(PX9210K), 링크 복구</li>
+            <li><b>GPS</b>: GPS 기반 OS 시간 동기화, 차량 운행 상태 판단</li>
+            <li><b>드라이버</b>: OLED, QCA Wi-Fi/BT 콤보 포팅, Wi-Fi AP 모드</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">RK3588</span><span class="tag">GMSL</span><span class="tag">gpsd</span><span class="tag">chrony</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card project" data-type="bsp" href="projects/zero-one.html">
+          <div class="project-top"><span class="badge bsp">BSP · Kernel</span><span class="project-period">2025.07 – 2025.12</span></div>
+          <div>
+            <h3>현대 Zero-One</h3>
+            <div class="org">현대 선행 프로젝트 · RK3588 · Ubuntu</div>
+          </div>
+          <p class="desc">Main 보드와 HMI 보드를 GMSL SerDes로 연결하는 RK3588 시스템의 BSP를 맡았습니다.</p>
+          <ul class="points">
+            <li><b>SerDes</b>: MAX96756/MAX9295 드라이버, 원격 I2C로 오디오 코덱 제어</li>
+            <li><b>카메라</b>: ov5647 Serializer 포팅</li>
+            <li><b>시스템</b>: Ubuntu rootfs 빌드, RKNPU 업데이트, Wi-Fi AP</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">RK3588</span><span class="tag">MAX9860</span><span class="tag">ALSA UCM</span><span class="tag">hostapd</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card project" data-type="bsp app" href="projects/jarvis.html">
+          <div class="project-top"><span class="badge bsp">BSP · App</span><span class="project-period">2025.02 – 2025.11</span></div>
+          <div>
+            <h3>자비스 AI 공조 제어기</h3>
+            <div class="org">자비스 · TI TDA4VM · Yocto · 1인 개발</div>
+          </div>
+          <p class="desc">AI 애플리케이션이 공조 MCU를 제어하는 플랫폼입니다. BSP부터 통신 서비스까지 혼자 개발했습니다.</p>
+          <ul class="points">
+            <li><b>UART Manager</b>: MCU 통신 서비스 (LIN/HS-CAN/CAN-FD 데이터 중계)</li>
+            <li><b>Socket API</b>: AI 앱용 C++ 클라이언트 라이브러리와 Qt 테스트 앱</li>
+            <li><b>BSP</b>: DS90UB954/953 + AR0233 카메라, eMMC/NVMe 부팅, 부팅 시간 18초 &rarr; 8초</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">TDA4VM</span><span class="tag">Yocto</span><span class="tag">FPD-Link</span><span class="tag">Socket</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <div class="year-label">2024</div>
+
+        <a class="card project" data-type="app" href="projects/mc310l.html">
+          <div class="project-top"><span class="badge app">Application · UI</span><span class="project-period">2024.08 – 2024.12</span></div>
+          <div>
+            <h3>Stellantis Fiat AVN UI (MC310L)</h3>
+            <div class="org">모트렉스 · 스텔란티스 피아트 브라질향 · TiaCore(Qt5)</div>
+          </div>
+          <p class="desc">자체 그래픽 엔진 TiaCore로 차량용 AVN UI를 개발했습니다. 대용량 리스트 성능 문제를 구조 개선으로 해결했습니다.</p>
+          <ul class="points">
+            <li><b>List 구조 고도화</b>: 순차 이동 &rarr; 인덱스 직접 점프와 가시 영역만 렌더링</li>
+            <li><b>메모리 누수 해결</b>: 7,000곡 전원 반복 테스트로 누수 없음 확인</li>
+            <li><b>다국어</b>: 아랍어·히브리어(RTL) 표시 지원, 70건 이상의 Jira 이슈 대응</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">C++</span><span class="tag">Qt5</span><span class="tag">TiaCore</span><span class="tag">Jira</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <div class="year-label">2023</div>
+
+        <a class="card project" data-type="app" href="projects/mc300l.html">
+          <div class="project-top"><span class="badge app">Linux Service</span><span class="project-period">2023.12 – 2024.12</span></div>
+          <div>
+            <h3>8인치 AVN Bluetooth 서비스 (MC300L)</h3>
+            <div class="org">모트렉스 · 멕시코향 8인치 AVN · Telechips · Yocto</div>
+          </div>
+          <p class="desc">Anw BT Stack 기반 Bluetooth Manager 서비스에서 통화, 음악, 연락처, 메시지 기능을 개발했습니다.</p>
+          <ul class="points">
+            <li><b>HFP</b>: 삼자·다중 통화, 수신 시 발신자 이름 조회</li>
+            <li><b>PBAP / MAP</b>: 연락처 5천 건 동기화, 메시지 동기화와 거절 메시지 전송</li>
+            <li><b>A2DP / AVRCP</b>: 메타데이터·앨범 아트, ALSA PCM 처리</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">C</span><span class="tag">D-Bus</span><span class="tag">BT Stack</span><span class="tag">ALSA</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <div class="year-label">2022</div>
+
+        <a class="card project" data-type="mcu" href="projects/bluecom-iris.html">
+          <div class="project-top"><span class="badge mcu">MCU</span><span class="project-period">2022.04 – 2022.10</span></div>
+          <div>
+            <h3>T100 ANC IRIS 헬스케어 이어버드</h3>
+            <div class="org">블루콤 선행 연구 · Realtek RTL8773CFL</div>
+          </div>
+          <p class="desc">PPG 센서를 탑재한 헬스케어 TWS 이어버드입니다. 센서 데이터를 모바일 앱까지 전달하는 경로를 구현했습니다.</p>
+          <ul class="points">
+            <li><b>센서</b>: PPG 센서 포팅과 데이터 처리</li>
+            <li><b>프로토콜</b>: 센서 허브 MCU와 UART 통신 프로토콜 정의</li>
+            <li><b>BLE</b>: 모바일 앱으로 센서 데이터 전송</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">C</span><span class="tag">UART</span><span class="tag">BLE</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+        <a class="card project" data-type="mcu" href="projects/lg-tonefree.html">
+          <div class="project-top"><span class="badge mcu">MCU</span><span class="project-period">2022.06 – 2022.08</span></div>
+          <div>
+            <h3>LG Tone Free TF7Q / T90Q</h3>
+            <div class="org">LG전자 TWS 이어버드 · Qualcomm QCC3071 · 양산</div>
+          </div>
+          <p class="desc">이어버드의 배터리 충전 Protection 로직을 개발했습니다. 온도 챔버 시험으로 검증한 뒤 양산까지 진행했습니다.</p>
+          <ul class="points">
+            <li><b>충전 제어</b>: 내·외부 온도와 배터리 용량에 따른 충전 전류 제어</li>
+            <li><b>안정화</b>: 고속 충전 스위칭 현상 개선</li>
+            <li><b>검증</b>: 온도 챔버 신뢰성 테스트, 로그 분석</li>
+          </ul>
+          <div class="footer">
+            <div class="tags"><span class="tag">C</span><span class="tag">QCC3071</span><span class="tag">Battery</span></div>
+            <span class="arrow">자세히 &rarr;</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section id="contact" class="contact">
+    <div class="container">
+      <span class="eyebrow">Contact</span>
+      <h2 class="section-title">연락처</h2>
+      <div class="contact-actions">
+        <a class="btn primary" href="mailto:teon349@naver.com">teon349@naver.com</a>
+        <a class="btn" href="https://github.com/Teon349">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <span>&copy; 2026 심기정 (Sim Gi Jeong)</span>
+    <span>Last updated 2026.12</span>
+  </div>
+</footer>
+
+<script src="assets/js/main.js"></script>
+</body>
+</html>

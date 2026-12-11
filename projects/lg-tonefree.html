@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LG Tone Free TF7Q / T90Q | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge mcu">MCU</span><span class="badge live">양산</span></div>
+      <h1>LG Tone Free TF7Q / T90Q</h1>
+      <p class="lead">LG Tone Free 2022 라인업(TF7Q / T90Q / TF8Q / T60Q) 이어버드의 <b>배터리 충전 Protection 로직</b>을 개발했습니다. 배터리 용량과 내·외부 온도에 따라 충전 전류를 제어합니다.
+        온도 챔버 시험으로 검증해 양산까지 이어졌습니다.</p>
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2022.06 – 2022.08</dd></div>
+        <div><dt>소속</dt><dd>㈜블루콤</dd></div>
+        <div><dt>역할</dt><dd>배터리 충전 Protection</dd></div>
+        <div><dt>MCU</dt><dd>Qualcomm QCC3071</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">충전 Protection 로직</h2>
+      <p class="sec-desc">여러 센서 입력을 모아 현재 충전 단계를 정하고, 그 단계에 맞는 충전 전류를 설정하는 주기 루프로 설계했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Charging Protection Loop (개념도)</h4><div class="legend"><span><i class="mine"></i>직접 개발</span></div></div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Input</div>
+              <div class="dg-cells">
+                <div class="dg-node"><b>Battery</b><span>전압 · 잔량</span></div>
+                <div class="dg-node"><b>Internal Temp</b><span>배터리 온도</span></div>
+                <div class="dg-node"><b>External Temp</b><span>외부 · 케이스 온도</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Logic</div>
+              <div class="dg-cells">
+                <div class="dg-node mine center"><b>Protection 판단</b><span>온도 구간 · 용량 구간별 충전 단계 결정 · 고속 충전 스위칭 안정화</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Output</div>
+              <div class="dg-cells">
+                <div class="dg-node" style="border-color:var(--ok-line);background:var(--ok-soft)"><b>Fast Charge</b><span>정상 온도 · 저잔량</span></div>
+                <div class="dg-node"><b>Reduced Current</b><span>고온 · 고잔량 구간</span></div>
+                <div class="dg-node" style="border-color:var(--bad-line);background:var(--bad-soft)"><b>Stop</b><span>보호 조건</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">검증과 결과</h2>
+      <div class="sec-body grid-3">
+        <div class="card feature"><div class="f-head"><div class="f-ico">CHB</div><h3>온도 챔버 시험</h3></div><p>내·외부 온도 조건별로 충전 동작을 시험하고 스위칭 현상을 개선했습니다.</p></div>
+        <div class="card feature"><div class="f-head"><div class="f-ico">LOG</div><h3>로그 분석</h3></div><p>신뢰성 테스트 로그를 분석해 이슈 원인을 보고하고 수정했습니다.</p></div>
+        <div class="card feature"><div class="f-head"><div class="f-ico">MP</div><h3>양산</h3></div><p>20명 규모 개발 사업에서 배터리 파트를 맡아 양산 출시까지 완료한 첫 프로젝트입니다.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="bluecom-iris.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">T100 ANC IRIS 헬스케어 이어버드</div></a>
+      <a class="card next" href="discord-bot.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">Discord 뮤직 · 유틸리티 봇</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

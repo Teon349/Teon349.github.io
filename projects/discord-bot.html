@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Discord 뮤직 · 유틸리티 봇 | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge app">Personal Project</span></div>
+      <h1>Discord 뮤직 · 유틸리티 봇</h1>
+      <p class="lead">C++ Discord 라이브러리 <b>DPP</b>로 만든 리눅스용 봇입니다. 여러 서버(Guild)의 음악 요청을 <b>Guild별 작업 큐와 Worker 스레드</b>로 처리하고,
+        Lavalink 서버와 REST·WebSocket으로 통신해 유튜브 음원을 스트리밍합니다. ChatGPT 대화와 발로란트 상점 조회 기능도 있습니다.</p>
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2026 (개인)</dd></div>
+        <div><dt>언어</dt><dd>C++17</dd></div>
+        <div><dt>라이브러리</dt><dd>DPP · websocketpp · libcurl</dd></div>
+        <div><dt>배포</dt><dd>Ubuntu · Docker</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">구조</h2>
+      <p class="sec-desc">Discord 이벤트를 처리하는 스레드와 음악 작업을 처리하는 Worker를 분리했습니다. 느린 네트워크 요청 때문에 명령 응답이 늦어지지 않습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Bot Architecture</h4><div class="legend"><span><i class="mine"></i>직접 개발</span><span><i class="ext"></i>외부 서비스</span></div></div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Discord</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>Gateway</b><span>Slash · Button · Select · Voice State</span></div>
+                <div class="dg-node ext"><b>Voice Server</b><span>음성 채널</span></div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill">DPP Cluster</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Bot</div>
+              <div class="dg-group mine">
+                <span class="gl">dog_bs (C++)</span>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>Event Handlers</b><span>명령 · 버튼 · Embed 컨트롤</span></div>
+                  <div class="dg-node mine"><b>Bot / Guild Manager</b><span>서버별 음성 · 재생 상태</span></div>
+                  <div class="dg-node mine"><b>Music Task Manager</b><span>Guild별 Queue + Worker</span></div>
+                </div>
+                <div class="dg-cells">
+                  <div class="dg-node mine"><b>Lavalink Client</b><span>REST v4 · WebSocket 이벤트</span></div>
+                  <div class="dg-node mine"><b>GPT Manager</b><span>OpenAI API</span></div>
+                  <div class="dg-node mine"><b>Valorant Client</b><span>QR 로그인 · 상점 · 알림 스레드</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill acc">HTTP · WebSocket</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Services</div>
+              <div class="dg-cells">
+                <div class="dg-node ext"><b>Lavalink</b><span>YouTube Plugin · yt-cipher</span></div>
+                <div class="dg-node ext"><b>OpenAI</b><span>Chat API</span></div>
+                <div class="dg-node ext"><b>Riot API</b><span>상점 · 스킨 정보</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">음악 재생 흐름</h2>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Play Request Flow</h4></div>
+          <div class="flow">
+            <div class="flow-step"><div class="no">1</div><b>/play 명령</b><span>검색어 또는 URL 입력</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>Task 등록</b><span>Guild Queue에 넣고 notify</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>Track 조회</b><span>Lavalink <code>/v4/loadtracks</code></span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>Voice 연결</b><span>Voice 서버 정보를 Lavalink에 전달</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>재생 · 이벤트</b><span>WebSocket으로 곡 종료 수신 &rarr; 다음 곡</span></div>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:20px">
+          <div class="card feature"><div class="f-head"><div class="f-ico">THR</div><h3>동시성</h3></div><p>Guild별 큐와 조건 변수 기반 Worker로 여러 서버의 요청을 순서대로 처리합니다.</p></div>
+          <div class="card feature"><div class="f-head"><div class="f-ico">MON</div><h3>연결 감시</h3></div><p>음성 채널의 멤버 접속 상태와 연결 상태를 감시하는 스레드로 비정상 상태를 정리합니다.</p></div>
+          <div class="card feature"><div class="f-head"><div class="f-ico">UX</div><h3>Embed 컨트롤</h3></div><p>전용 채널의 Embed 버튼과 드롭다운으로 재생, 정지, 곡 선택을 바로 할 수 있습니다.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="lg-tonefree.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">LG Tone Free TF7Q / T90Q</div></a>
+      <a class="card next" href="zeroon-v2.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">ZeroOn V2 음주운전 방지장치</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

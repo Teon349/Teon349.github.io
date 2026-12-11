@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ZeroOn V1 AI 음주운전 방지장치 (RK3588) | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge bsp">BSP · Kernel</span></div>
+      <h1>ZeroOn V1 AI 음주운전 방지장치 — RK3588</h1>
+      <p class="lead">카메라와 AI로 운전자를 인식하는 음주운전 방지장치입니다. RK3588 메인 보드와 HMI 보드(카메라·OLED)를 GMSL SerDes로 연결한 구조입니다.
+        SerDes, 카메라, OLED, GPS, Wi-Fi/BT 드라이버와 Ubuntu 시스템 구성을 맡았습니다. <b>GPS로 OS 시간을 동기화</b>하고 운행 상태 판단에 필요한 데이터를 제공했습니다.</p>
+      <a class="ext-link" href="https://zeroon.co.kr/" target="_blank" rel="noopener">제품 홈페이지 zeroon.co.kr &nearr;</a>
+
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2025.10 – 2026.06</dd></div>
+        <div><dt>소속</dt><dd>지냅스 자사 제품</dd></div>
+        <div><dt>역할</dt><dd>BSP · Kernel · 시스템 서비스</dd></div>
+        <div><dt>플랫폼</dt><dd>RK3588 · Ubuntu 22.04</dd></div>
+      </dl>
+
+      <div class="kpis">
+        <div class="card kpi"><div class="num">4<small>-Lane</small></div><div class="lbl">PX9210K 카메라 GMSL 전송</div></div>
+        <div class="card kpi"><div class="num">GPS</div><div class="lbl">네트워크 없이 OS 시간 동기화 (chrony + RTC)</div></div>
+        <div class="card kpi"><div class="num">Auto</div><div class="lbl">SerDes 링크 끊김 감지와 HMI 자동 복구</div></div>
+        <div class="card kpi"><div class="num">55</div><div class="lbl">SDK 저장소 커밋</div></div>
+      </div>
+
+      <nav class="toc">
+        <a href="#arch">01 BSP 구조</a><a href="#gps">02 GPS 시간 동기화</a><a href="#serdes">03 SerDes 복구</a><a href="#etc">04 드라이버 · 시스템</a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="arch">
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">BSP 구조</h2>
+      <p class="sec-desc">RK3588 SDK v1.5.0을 기반으로 Ubuntu rootfs를 구성했습니다. 보드에 맞게 드라이버와 서비스를 추가하고 정리했습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap">
+            <h4>ZeroOn V1 Platform</h4>
+            <div class="legend"><span><i class="mine"></i>직접 개발 / 포팅</span><span><i></i>팀 / 협업</span><span><i class="ext"></i>외부</span></div>
+          </div>
+          <div class="dg">
+            <div class="dg-row">
+              <div class="dg-label">Application</div>
+              <div class="dg-cells">
+                <div class="dg-node"><b>Alcohol App</b><span>운전자 인식 · 측정 UI (Weston)</span></div>
+                <div class="dg-node mine"><b>RKNPU AI Demo</b><span>NPU 추론 데모 앱</span></div>
+                <div class="dg-node ext"><b>Mobile App (BLE)</b><span>iOS · Android 연동</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">System</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>gpsd · chrony</b><span>NMEA 시간원 · KST</span></div>
+                <div class="dg-node mine"><b>RTC Sync Service</b><span>시스템 시간 &rarr; RTC</span></div>
+                <div class="dg-node mine"><b>wifibt-init</b><span>hostapd AP · BT 초기화</span></div>
+                <div class="dg-node mine"><b>USB Automount · ADB</b><span>현장 점검용</span></div>
+              </div>
+            </div>
+            <div class="dg-link"><div></div><div class="ln"></div></div>
+            <div class="dg-row">
+              <div class="dg-label">Kernel</div>
+              <div class="dg-cells">
+                <div class="dg-node mine"><b>MAX96756 / MAX9295</b><span>SerDes · 상태 uevent · 복구</span></div>
+                <div class="dg-node mine"><b>PX9210K</b><span>4-Lane 카메라</span></div>
+                <div class="dg-node mine"><b>SSD1326 OLED</b><span>부팅 문구 표시</span></div>
+                <div class="dg-node mine"><b>GPS (Quectel)</b><span>UART NMEA · PPS</span></div>
+                <div class="dg-node mine"><b>QCA Wi-Fi / BT</b><span>8223A-SR 콤보 포팅</span></div>
+              </div>
+            </div>
+            <div class="dg-link both"><div></div><div class="ln"><i></i><span class="pill acc">GMSL SerDes Link</span></div></div>
+            <div class="dg-row">
+              <div class="dg-label">H/W</div>
+              <div class="dg-cells">
+                <div class="dg-node dark"><b>Main Board</b><span>RK3588 · GPS · Wi-Fi/BT · RTC</span></div>
+                <div class="dg-node dark"><b>HMI Board</b><span>PX9210K 카메라 · OLED · IR LED</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gps">
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">GPS 기반 시간 동기화와 운행 상태</h2>
+      <p class="sec-desc">차량에 설치된 장치는 네트워크에 연결되지 않을 수 있습니다. 그래도 측정 기록의 시간이 정확해야 해서 GPS를 시간원으로 삼았습니다.
+        OS 시간을 GPS로 맞추고 RTC에도 반영해, 전원을 껐다 켜도 시간이 유지되게 했습니다. GPS 데이터는 차량 운행 상태를 판단하는 데도 씁니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Time Sync Flow</h4><div class="legend"><span><i class="mine"></i>직접 구성</span></div></div>
+          <div class="flow">
+            <div class="flow-step mine"><div class="no">1</div><b>GPS 모듈</b><span>UART NMEA 문장 · PPS 신호</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>gpsd</b><span>NMEA 파싱 · 위치·속도·시간 제공</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>chrony</b><span>GPS NMEA를 Reference Clock으로 사용</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>System Clock</b><span>KST 타임존 적용</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>RTC 동기화</b><span>재부팅 후에도 시간 유지</span></div>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:20px">
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">DRV</div><h3>운행 상태 판단</h3></div>
+            <ul>
+              <li>gpsd가 제공하는 위치·속도 정보로 차량의 운행 여부를 판단할 수 있게 함</li>
+              <li>측정 기록에 정확한 시각을 남김</li>
+            </ul>
+          </div>
+          <div class="card feature">
+            <div class="f-head"><div class="f-ico">RTC</div><h3>RTC 관리</h3></div>
+            <ul>
+              <li>RTC 시간 동기화 서비스 추가</li>
+              <li>GPS 안테나 교체 시 신호 대 잡음비 비교 시험</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="serdes">
+    <div class="container">
+      <div class="sec-num">03</div>
+      <h2 class="sec-title">SerDes 링크 감지와 자동 복구</h2>
+      <p class="sec-desc">차량 진동이나 전원 변동으로 Main–HMI 링크가 끊기면 카메라와 OLED가 같이 멈춥니다.
+        링크 상태를 uevent로 알리고, 끊김이 감지되면 HMI 주변장치를 리셋한 뒤 다시 초기화하는 복구 흐름을 넣었습니다.</p>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Recovery Sequence</h4></div>
+          <div class="flow">
+            <div class="flow-step bad"><div class="no">1</div><b>Link Lost</b><span>SerDes Lock 해제 감지</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">2</div><b>uevent 통지</b><span>사용자 공간에 링크 상태 전달</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>Peripheral Reset</b><span>HMI 보드 주변장치 리셋</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>재초기화</b><span>Serializer · OLED · 카메라 설정</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>복구 완료</b><span>영상 · 화면 재개</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="etc">
+    <div class="container">
+      <div class="sec-num">04</div>
+      <h2 class="sec-title">드라이버 · 시스템 작업</h2>
+      <div class="sec-body grid-3">
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">CAM</div><h3>카메라 · SerDes</h3></div>
+          <ul>
+            <li>MAX96756 / MAX9295 드라이버, 초기화 시퀀스 지연 튜닝</li>
+            <li>PX9210K 4-Lane 모드 적용</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">NET</div><h3>Wi-Fi / BT</h3></div>
+          <ul>
+            <li>QCA 8223A-SR 콤보 드라이버 포팅, BT 펌웨어 적용</li>
+            <li>Wi-Fi 드라이버 Kernel Panic 해결</li>
+            <li>hostapd AP 모드 (802.11ac), iOS BLE 연결 이슈 수정</li>
+          </ul>
+        </div>
+        <div class="card feature">
+          <div class="f-head"><div class="f-ico">SYS</div><h3>시스템 · 부팅</h3></div>
+          <ul>
+            <li>SSD1326 OLED 드라이버, U-Boot · Kernel 부팅 로고와 문구</li>
+            <li>Alcohol App 빌드 통합, userdata 파티션 구성</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="zeroon-v2.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">ZeroOn V2 음주운전 방지장치</div></a>
+      <a class="card next" href="kimm-jetson.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">KIMM Jetson 커스텀 보드 포팅</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

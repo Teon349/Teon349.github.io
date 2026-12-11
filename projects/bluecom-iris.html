@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>T100 ANC IRIS 헬스케어 이어버드 | 심기정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="detail">
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="../index.html"><span class="brand-mark">GJ</span>심기정 <small>Embedded SW</small></a>
+    <nav class="nav">
+      <a href="../index.html#highlights">Work</a>
+      <a href="../index.html#skills">Skills</a>
+      <a href="../index.html#career">Career</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+    <button class="nav-toggle" aria-label="메뉴 열기"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+</header>
+
+<main>
+  <section class="detail-hero">
+    <div class="container">
+      <a class="crumb" href="../index.html#projects">&larr; 프로젝트 목록</a>
+      <div class="badges"><span class="badge mcu">MCU</span></div>
+      <h1>T100 ANC IRIS 헬스케어 이어버드</h1>
+      <p class="lead">자사 T100 ANC 이어버드를 기반으로 PPG 센서를 넣은 헬스케어 TWS 선행 연구개발 과제입니다. 협력사의 센서 허브 MCU와 메인 MCU 사이 <b>UART 통신 프로토콜</b>을 정의했습니다.
+        센서 데이터를 BLE로 모바일 앱까지 전달하는 경로도 구현했습니다.</p>
+      <dl class="card meta-grid">
+        <div><dt>기간</dt><dd>2022.04 – 2022.10</dd></div>
+        <div><dt>소속</dt><dd>㈜블루콤 IT연구소</dd></div>
+        <div><dt>역할</dt><dd>센서 포팅 · MCU 간 통신</dd></div>
+        <div><dt>MCU</dt><dd>Realtek RTL8773CFL (Cortex-M4F)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">01</div>
+      <h2 class="sec-title">센서 데이터 경로</h2>
+      <div class="sec-body">
+        <div class="diagram">
+          <div class="diagram-cap"><h4>Sensor &rarr; Mobile Data Path</h4><div class="legend"><span><i class="mine"></i>직접 개발</span><span><i class="ext"></i>협력사 / 외부</span></div></div>
+          <div class="flow">
+            <div class="flow-step mine"><div class="no">1</div><b>PPG Sensor</b><span>센서 포팅 · 동작 검증</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step"><div class="no">2</div><b>Sensor Hub MCU</b><span>협력사 · 센서 데이터 처리</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">3</div><b>UART Protocol</b><span>패킷 정의 · 송수신 코드</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step mine"><div class="no">4</div><b>Main MCU</b><span>RTL8773CFL 데이터 처리</span></div>
+            <div class="flow-arrow"></div>
+            <div class="flow-step ok"><div class="no">5</div><b>BLE &rarr; App</b><span>모바일 앱에서 모니터링</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <div class="sec-num">02</div>
+      <h2 class="sec-title">담당 업무</h2>
+      <div class="sec-body grid-3">
+        <div class="card feature"><div class="f-head"><div class="f-ico">I2C</div><h3>센서 포팅</h3></div><p>UART · I2C 통신 코드 구현, PPG 센서 정상 동작 테스트</p></div>
+        <div class="card feature"><div class="f-head"><div class="f-ico">PRT</div><h3>프로토콜 협업</h3></div><p>센서 허브 개발사와 회의·외근으로 UART 프로토콜을 정의하고 이슈 대응</p></div>
+        <div class="card feature"><div class="f-head"><div class="f-ico">BLE</div><h3>BLE 전송</h3></div><p>처리된 센서 데이터를 BLE로 모바일 앱에 전달, 테스트 업무 수행</p></div>
+      </div>
+      <div class="note" style="margin-top:20px"><div>개발 인원 7명, 협력사와 함께 진행한 과제였습니다. 첫 협업 프로젝트로, 외부 업체와 인터페이스를 맞추는 커뮤니케이션 경험을 쌓았습니다.</div></div>
+    </div>
+  </section>
+
+  <div class="container">
+    <nav class="pn">
+      <a class="card" href="mc300l.html"><div class="dir">&larr; 이전 프로젝트</div><div class="ttl">8인치 AVN Bluetooth 서비스</div></a>
+      <a class="card next" href="lg-tonefree.html"><div class="dir">다음 프로젝트 &rarr;</div><div class="ttl">LG Tone Free TF7Q / T90Q</div></a>
+    </nav>
+  </div>
+</main>
+
+<footer class="site-footer"><div class="container"><span>&copy; 2026 심기정 (Sim Gi Jeong) · Last updated 2026.12</span><a href="../index.html">Home</a></div></footer>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
