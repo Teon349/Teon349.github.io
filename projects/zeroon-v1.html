@@ -31,7 +31,7 @@
       <div class="badges"><span class="badge bsp">BSP · Kernel</span></div>
       <h1>ZeroOn V1 AI 음주운전 방지장치 — RK3588</h1>
       <p class="lead">카메라와 AI로 운전자를 인식하는 음주운전 방지장치입니다. RK3588 메인 보드와 HMI 보드(카메라·OLED)를 GMSL SerDes로 연결한 구조입니다.
-        SerDes, 카메라, OLED, GPS, Wi-Fi/BT 드라이버와 Ubuntu 시스템 구성을 맡았습니다. <b>GPS로 OS 시간을 동기화</b>하고 운행 상태 판단에 필요한 데이터를 제공했습니다.</p>
+        SerDes, 카메라, OLED, GPS, Wi-Fi/BT 드라이버와 Ubuntu 시스템 구성을 맡았습니다.</p>
       <a class="ext-link" href="https://zeroon.co.kr/" target="_blank" rel="noopener">제품 홈페이지 zeroon.co.kr &nearr;</a>
 
       <dl class="card meta-grid">
@@ -43,13 +43,13 @@
 
       <div class="kpis">
         <div class="card kpi"><div class="num">4<small>-Lane</small></div><div class="lbl">PX9210K 카메라 GMSL 전송</div></div>
-        <div class="card kpi"><div class="num">GPS</div><div class="lbl">네트워크 없이 OS 시간 동기화 (chrony + RTC)</div></div>
+        <div class="card kpi"><div class="num">Wi-Fi/BT</div><div class="lbl">QCA 8223A-SR 콤보 드라이버 포팅</div></div>
         <div class="card kpi"><div class="num">Auto</div><div class="lbl">SerDes 링크 끊김 감지와 HMI 자동 복구</div></div>
         <div class="card kpi"><div class="num">55</div><div class="lbl">SDK 저장소 커밋</div></div>
       </div>
 
       <nav class="toc">
-        <a href="#arch">01 BSP 구조</a><a href="#gps">02 GPS 시간 동기화</a><a href="#serdes">03 SerDes 복구</a><a href="#etc">04 드라이버 · 시스템</a>
+        <a href="#arch">01 BSP 구조</a><a href="#serdes">02 SerDes 복구</a><a href="#etc">03 드라이버 · 시스템</a>
       </nav>
     </div>
   </section>
@@ -70,7 +70,6 @@
               <div class="dg-label">Application</div>
               <div class="dg-cells">
                 <div class="dg-node"><b>Alcohol App</b><span>운전자 인식 · 측정 UI (Weston)</span></div>
-                <div class="dg-node mine"><b>RKNPU AI Demo</b><span>NPU 추론 데모 앱</span></div>
                 <div class="dg-node ext"><b>Mobile App (BLE)</b><span>iOS · Android 연동</span></div>
               </div>
             </div>
@@ -78,8 +77,7 @@
             <div class="dg-row">
               <div class="dg-label">System</div>
               <div class="dg-cells">
-                <div class="dg-node mine"><b>gpsd · chrony</b><span>NMEA 시간원 · KST</span></div>
-                <div class="dg-node mine"><b>RTC Sync Service</b><span>시스템 시간 &rarr; RTC</span></div>
+                <div class="dg-node mine"><b>gpsd · chrony</b><span>폰 미연결 시 GPS 시간 우선</span></div>
                 <div class="dg-node mine"><b>wifibt-init</b><span>hostapd AP · BT 초기화</span></div>
                 <div class="dg-node mine"><b>USB Automount · ADB</b><span>현장 점검용</span></div>
               </div>
@@ -109,50 +107,9 @@
     </div>
   </section>
 
-  <section id="gps">
-    <div class="container">
-      <div class="sec-num">02</div>
-      <h2 class="sec-title">GPS 기반 시간 동기화와 운행 상태</h2>
-      <p class="sec-desc">차량에 설치된 장치는 네트워크에 연결되지 않을 수 있습니다. 그래도 측정 기록의 시간이 정확해야 해서 GPS를 시간원으로 삼았습니다.
-        OS 시간을 GPS로 맞추고 RTC에도 반영해, 전원을 껐다 켜도 시간이 유지되게 했습니다. GPS 데이터는 차량 운행 상태를 판단하는 데도 씁니다.</p>
-      <div class="sec-body">
-        <div class="diagram">
-          <div class="diagram-cap"><h4>Time Sync Flow</h4><div class="legend"><span><i class="mine"></i>직접 구성</span></div></div>
-          <div class="flow">
-            <div class="flow-step mine"><div class="no">1</div><b>GPS 모듈</b><span>UART NMEA 문장 · PPS 신호</span></div>
-            <div class="flow-arrow"></div>
-            <div class="flow-step mine"><div class="no">2</div><b>gpsd</b><span>NMEA 파싱 · 위치·속도·시간 제공</span></div>
-            <div class="flow-arrow"></div>
-            <div class="flow-step mine"><div class="no">3</div><b>chrony</b><span>GPS NMEA를 Reference Clock으로 사용</span></div>
-            <div class="flow-arrow"></div>
-            <div class="flow-step mine"><div class="no">4</div><b>System Clock</b><span>KST 타임존 적용</span></div>
-            <div class="flow-arrow"></div>
-            <div class="flow-step ok"><div class="no">5</div><b>RTC 동기화</b><span>재부팅 후에도 시간 유지</span></div>
-          </div>
-        </div>
-        <div class="grid-2" style="margin-top:20px">
-          <div class="card feature">
-            <div class="f-head"><div class="f-ico">DRV</div><h3>운행 상태 판단</h3></div>
-            <ul>
-              <li>gpsd가 제공하는 위치·속도 정보로 차량의 운행 여부를 판단할 수 있게 함</li>
-              <li>측정 기록에 정확한 시각을 남김</li>
-            </ul>
-          </div>
-          <div class="card feature">
-            <div class="f-head"><div class="f-ico">RTC</div><h3>RTC 관리</h3></div>
-            <ul>
-              <li>RTC 시간 동기화 서비스 추가</li>
-              <li>GPS 안테나 교체 시 신호 대 잡음비 비교 시험</li>
-            </ul>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section id="serdes">
     <div class="container">
-      <div class="sec-num">03</div>
+      <div class="sec-num">02</div>
       <h2 class="sec-title">SerDes 링크 감지와 자동 복구</h2>
       <p class="sec-desc">차량 진동이나 전원 변동으로 Main–HMI 링크가 끊기면 카메라와 OLED가 같이 멈춥니다.
         링크 상태를 uevent로 알리고, 끊김이 감지되면 HMI 주변장치를 리셋한 뒤 다시 초기화하는 복구 흐름을 넣었습니다.</p>
@@ -177,7 +134,7 @@
 
   <section id="etc">
     <div class="container">
-      <div class="sec-num">04</div>
+      <div class="sec-num">03</div>
       <h2 class="sec-title">드라이버 · 시스템 작업</h2>
       <div class="sec-body grid-3">
         <div class="card feature">
@@ -199,6 +156,7 @@
           <div class="f-head"><div class="f-ico">SYS</div><h3>시스템 · 부팅</h3></div>
           <ul>
             <li>SSD1326 OLED 드라이버, U-Boot · Kernel 부팅 로고와 문구</li>
+            <li>GPS 드라이버 작업, 폰 미연결 시 GPS 시간을 우선 적용하도록 설정</li>
             <li>Alcohol App 빌드 통합, userdata 파티션 구성</li>
           </ul>
         </div>
