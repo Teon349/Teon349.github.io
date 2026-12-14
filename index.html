@@ -122,8 +122,8 @@
         <a class="card highlight" href="projects/mc310l.html">
           <span class="badge app">App · UI</span>
           <div class="metric">O(n) &rarr; O(1)</div>
-          <h3>대용량 리스트 스크롤 구조 재설계</h3>
-          <p>3만 곡 USB 리스트에서 스크롤할 때 CPU 사용량이 급증하고 화면이 끊기던 문제를 해결했습니다. 스크롤바 위치로 인덱스를 계산해 바로 이동하고, 보이는 항목만 다시 그리도록 구조를 바꿨습니다.</p>
+          <h3>리스트 스크롤 구조 재설계</h3>
+          <p>목표 위치까지 index를 하나씩 옮기던 구조 때문에 모든 리스트 뷰에서 CPU 점유율이 급증하고 로딩 화면이 계속 표시되던 문제를 해결했습니다. 스크롤바 위치로 인덱스를 계산해 바로 이동하고, 보이는 항목만 다시 그리도록 구조를 바꿨습니다.</p>
           <span class="more">MC310L Stellantis AVN &rarr;</span>
         </a>
         <a class="card highlight" href="projects/zeroon-v2.html">
@@ -340,7 +340,7 @@
             <h3>Stellantis Fiat AVN UI (MC310L)</h3>
             <div class="org">모트렉스 · 스텔란티스 피아트 브라질향 · TiaCore(Qt5)</div>
           </div>
-          <p class="desc">자체 그래픽 엔진 TiaCore로 차량용 AVN UI를 개발했습니다. 대용량 리스트 성능 문제를 구조 개선으로 해결했습니다.</p>
+          <p class="desc">자체 그래픽 엔진 TiaCore로 차량용 AVN UI를 개발했습니다. index를 하나씩 옮기던 리스트 뷰의 성능 문제를 구조 개선으로 해결했습니다.</p>
           <ul class="points">
             <li><b>List 구조 고도화</b>: 순차 이동 &rarr; 인덱스 직접 점프와 가시 영역만 렌더링</li>
             <li><b>메모리 누수 해결</b>: 7,000곡 전원 반복 테스트로 누수 없음 확인</li>

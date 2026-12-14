@@ -31,7 +31,7 @@
       <div class="badges"><span class="badge app">Application · UI</span></div>
       <h1>Stellantis Fiat AVN UI — MC310L</h1>
       <p class="lead">모트렉스의 자체 그래픽 엔진 <b>TiaCore(Qt5 기반)</b>로 스텔란티스 피아트 브라질향 7인치 AVN의 UI(TiaPlayer)를 개발했습니다.
-        리스트를 스크롤할 때 CPU 사용량이 급증하고 데이터가 손실되던 문제를 <b>리스트 구조 재설계</b>로 해결했습니다.</p>
+        기존 List View는 목표 위치까지 index를 하나씩 옮기는 구조여서 CPU 점유율 급증, 무한 로딩, 데이터 손실이 발생했고, 이를 <b>리스트 구조 재설계</b>로 해결했습니다.</p>
 
       <dl class="card meta-grid">
         <div><dt>기간</dt><dd>2024.08 – 2024.12</dd></div>
@@ -43,7 +43,7 @@
       <div class="kpis">
         <div class="card kpi"><div class="num">O(1)</div><div class="lbl">스크롤 목표 위치 계산 (기존: 한 칸씩 순차 이동)</div></div>
         <div class="card kpi"><div class="num">7<small>개</small></div><div class="lbl">실제로 그리는 아이템 수 (데이터 양과 무관)</div></div>
-        <div class="card kpi"><div class="num">30,000<small>곡</small></div><div class="lbl">문제가 발생하던 USB 음악 리스트 규모</div></div>
+        <div class="card kpi"><div class="num">전체</div><div class="lbl">문제가 발생하던 List View 범위 (항목 수와 무관)</div></div>
         <div class="card kpi"><div class="num">70<small>+</small></div><div class="lbl">할당·참여한 Jira 이슈</div></div>
       </div>
 
@@ -59,7 +59,7 @@
       <div class="sec-num">01</div>
       <h2 class="sec-title">TiaPlayer 구조와 담당 영역</h2>
       <p class="sec-desc">TiaPlayer는 TiaCore 엔진 위에서 Scene 단위로 화면을 구성합니다. 각 서비스 매니저에서 받은 데이터를 List View로 그립니다.
-        이 중 대용량 데이터를 다루는 <b>List View 계층과 데이터 관리 구조</b>를 다시 설계했습니다.</p>
+        이 중 <b>List View 계층과 데이터 관리 구조</b>를 다시 설계했습니다.</p>
       <div class="sec-body">
         <div class="diagram">
           <div class="diagram-cap">
@@ -124,7 +124,8 @@
       <div class="sec-num">02</div>
       <h2 class="sec-title">문제 분석 — 왜 리스트가 버벅였나</h2>
       <p class="sec-desc">협력사가 구현한 기존 List는 스크롤바를 드래그하면 목표 위치까지 <b>아이템을 한 칸씩 옮기는 while 루프</b>로 동작했습니다.
-        100번째 항목으로 가려면 100번 이동하고, 이동할 때마다 Item 갱신과 이벤트 발행이 반복됐습니다.</p>
+        next item으로 넘어갈 때마다 index를 하나씩 옮기면서 Item 갱신과 이벤트 발행을 반복한 것이 <b>근본 원인</b>입니다.
+        특정 리스트나 항목 수의 문제가 아니라 이동 방식의 문제여서, 모든 List View에서 같은 현상이 발생했습니다.</p>
       <div class="sec-body grid-2">
         <div class="diagram">
           <div class="diagram-cap"><h4>기존 dragPanel() 흐름</h4></div>
@@ -134,16 +135,17 @@
               <b style="color:var(--bad)">while (true) — 목표 위치까지 반복</b>
               <span class="mono" style="margin-top:6px;color:var(--text-2)">setNextItem()<br>bottomToTop(getItem(...))<br>setUpdateLine()<br>dispatchEvent(UPDATE_LINE)</span>
             </div>
-            <div class="dg-node"><b>N번 반복 후 화면 반영</b><span>이동 거리에 비례해 연산량 증가</span></div>
+            <div class="dg-node"><b>N번 반복 후 화면 반영</b><span>이동 거리에 비례해 연산량 증가, 끝날 때까지 로딩 화면 유지</span></div>
           </div>
         </div>
         <div class="card feature">
-          <div class="f-head"><div class="f-ico">!</div><h3>발생하던 현상</h3></div>
+          <div class="f-head"><div class="f-ico">!</div><h3>구조적 문제로 발생한 이슈</h3></div>
           <ul>
-            <li><b>CPU 점유율 급증</b>: 연락처, USB 3만 곡, BT Music 같은 대용량 리스트를 스크롤하면 화면이 버벅임</li>
+            <li><b>CPU 점유율 급증 · 메모리 증가</b>: 스크롤하면 해당 위치에 도달할 때까지 next item 이동을 계속 반복해 CPU와 메모리 사용량이 늘고 화면이 버벅임</li>
+            <li><b>무한 로딩</b>: ABC Jump나 스크롤바 드래그로 멀리 이동하면 해당 아이템까지 가는 데 오래 걸려, 로딩 화면이 끝나지 않는 것처럼 계속 표시됨</li>
             <li><b>데이터 손실</b>: 빠른 스크롤 중 일부 항목이 누락되거나 뒤섞임</li>
             <li><b>ABC Jump 오류</b>: 드래그 한계값(<code>SCROLLBAR_DRAG_ITEMS_CUTLINE = 800</code>)을 넘는 인덱스가 오면 데이터와 인덱스가 맞지 않아 List 에러 발생</li>
-            <li><b>메모리 증가</b>: 리스트 화면에 다시 들어올 때마다 Item이 새로 할당되고 해제되지 않음</li>
+            <li><b>재진입 시 메모리 누수</b>: 리스트 화면에 다시 들어올 때마다 Item이 새로 할당되고 해제되지 않음</li>
             <li><b>상태 불일치</b>: 로딩 중 화면을 이동하면 스크롤바 위치와 리스트 위치가 어긋남</li>
           </ul>
         </div>
@@ -248,7 +250,7 @@
     <div class="container">
       <div class="sec-num">04</div>
       <h2 class="sec-title">적용 범위와 결과</h2>
-      <p class="sec-desc">새 구조를 리스트를 쓰는 모든 대용량 화면에 적용하고, 관련 Jira 이슈를 함께 종결했습니다.</p>
+      <p class="sec-desc">새 구조를 리스트를 쓰는 화면에 적용하고, 관련 Jira 이슈를 함께 종결했습니다.</p>
       <div class="sec-body grid-2">
         <div class="card feature">
           <div class="f-head"><div class="f-ico">UI</div><h3>적용 화면</h3></div>
@@ -256,7 +258,7 @@
             <span class="tag">Phonebook List</span><span class="tag">USB Music List</span><span class="tag">BT Music Browse</span><span class="tag">ABC Jump</span><span class="tag">Search</span><span class="tag">Scroll</span>
           </div>
           <ul style="margin-top:16px">
-            <li>ABC Jump 이후 로딩 화면이 사라지지 않던 문제</li>
+            <li>ABC Jump나 스크롤바 드래그 후 로딩 화면이 계속 표시되던 문제</li>
             <li>BT Browse 폴더 화면에 다시 들어오면 이전 화면이 남던 문제</li>
             <li>로딩 중 화면을 이탈하면 스크롤바 위치가 틀어지던 문제</li>
             <li>USB Browse에서 비활성 버튼을 누르면 거부음이 늦게 나던 문제</li>
@@ -266,6 +268,7 @@
           <div class="f-head"><div class="f-ico">OK</div><h3>결과</h3></div>
           <ul>
             <li><b>CPU 급증과 스크롤 버벅임 해소</b>: 스크롤 거리와 관계없이 연산량 일정</li>
+            <li><b>무한 로딩 해소</b>: 목표 인덱스로 바로 이동해 순차 이동 대기 제거</li>
             <li><b>데이터 손실 및 ABC Jump 인덱스 오류 제거</b></li>
             <li><b>소스 코드 단순화</b>: 데이터 관리와 화면 갱신 책임 분리</li>
             <li><b>안정화 테스트</b>: 리스트 반복 진입·전원 반복 시나리오에서 이상 없음</li>
